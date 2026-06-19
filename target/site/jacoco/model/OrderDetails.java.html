@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderDetails.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">model</a> &gt; <span class="el_source">OrderDetails.java</span></div><h1>OrderDetails.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package model;
+
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.xml.bind.annotation.XmlRootElement;
+import java.io.Serializable;
+import java.math.BigDecimal;
+
+/**
+ *
+ * @author admin
+ */
+@Entity
+@Table(name = &quot;OrderDetails&quot;)
+@XmlRootElement
+@NamedQueries({
+    @NamedQuery(name = &quot;OrderDetails.findAll&quot;, query = &quot;SELECT o FROM OrderDetails o&quot;),
+    @NamedQuery(name = &quot;OrderDetails.findByOrderDetailId&quot;, query = &quot;SELECT o FROM OrderDetails o WHERE o.orderDetailId = :orderDetailId&quot;),
+    @NamedQuery(name = &quot;OrderDetails.findByQuantity&quot;, query = &quot;SELECT o FROM OrderDetails o WHERE o.quantity = :quantity&quot;),
+    @NamedQuery(name = &quot;OrderDetails.findByPrice&quot;, query = &quot;SELECT o FROM OrderDetails o WHERE o.price = :price&quot;)})
+public class OrderDetails implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)  
+    @Column(name = &quot;order_detail_id&quot;)
+    private Integer orderDetailId;   
+    @Basic(optional = false)
+    
+    
+    
+    @NotNull(message = &quot;Số lượng không được trống!&quot;)
+    @Min(value = 1, message = &quot;Số lượng phải &gt;= 1!&quot;)
+    @Max(value = 99, message = &quot;Số lượng không quá 99!&quot;)
+    @Column(name = &quot;quantity&quot; , nullable = false)
+    private int quantity;
+    @Basic(optional = false)
+    
+    @NotNull(message = &quot;Giá không được trống!&quot;)
+    @DecimalMin(value = &quot;0.0&quot;, inclusive = false, message = &quot;Giá phải &gt; 0!&quot;)
+    @Column(name = &quot;price&quot;, nullable = false)
+    private BigDecimal price;
+    
+    @NotNull(message = &quot;Đơn hàng không được trống!&quot;)
+    @JoinColumn(name = &quot;order_id&quot;, referencedColumnName = &quot;order_id&quot;)
+    @ManyToOne(optional = false)
+    private Orders orderId;
+    
+    @NotNull(message = &quot;Sản phẩm không được trống!&quot;)
+    @JoinColumn(name = &quot;product_id&quot;, referencedColumnName = &quot;product_id&quot;)
+    @ManyToOne(optional = false)
+    private Products productId; 
+
+<span class="fc" id="L72">    public OrderDetails() {</span>
+<span class="fc" id="L73">    }</span>
+
+<span class="nc" id="L75">    public OrderDetails(Integer orderDetailId) {</span>
+<span class="nc" id="L76">        this.orderDetailId = orderDetailId;</span>
+<span class="nc" id="L77">    }</span>
+
+<span class="nc" id="L79">    public OrderDetails(Integer orderDetailId, int quantity, BigDecimal price) {</span>
+<span class="nc" id="L80">        this.orderDetailId = orderDetailId;</span>
+<span class="nc" id="L81">        this.quantity = quantity;</span>
+<span class="nc" id="L82">        this.price = price;</span>
+<span class="nc" id="L83">    }</span>
+
+    public Integer getOrderDetailId() {
+<span class="nc" id="L86">        return orderDetailId;</span>
+    }
+
+    public void setOrderDetailId(Integer orderDetailId) {
+<span class="nc" id="L90">        this.orderDetailId = orderDetailId;</span>
+<span class="nc" id="L91">    }</span>
+
+    public int getQuantity() {
+<span class="nc" id="L94">        return quantity;</span>
+    }
+
+    public void setQuantity(int quantity) {
+<span class="nc" id="L98">        this.quantity = quantity;</span>
+<span class="nc" id="L99">    }</span>
+
+    public BigDecimal getPrice() {
+<span class="nc" id="L102">        return price;</span>
+    }
+
+    public void setPrice(BigDecimal price) {
+<span class="nc" id="L106">        this.price = price;</span>
+<span class="nc" id="L107">    }</span>
+
+    public Orders getOrderId() {
+<span class="nc" id="L110">        return orderId;</span>
+    }
+
+    public void setOrderId(Orders orderId) {
+<span class="nc" id="L114">        this.orderId = orderId;</span>
+<span class="nc" id="L115">    }</span>
+
+    public Products getProductId() {
+<span class="nc" id="L118">        return productId;</span>
+    }
+
+    public void setProductId(Products productId) {
+<span class="nc" id="L122">        this.productId = productId;</span>
+<span class="nc" id="L123">    }</span>
+
+    @Override
+    public int hashCode() {
+<span class="nc" id="L127">        int hash = 0;</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">        hash += (orderDetailId != null ? orderDetailId.hashCode() : 0);</span>
+<span class="nc" id="L129">        return hash;</span>
+    }
+
+    @Override
+    public boolean equals(Object object) {
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        if (!(object instanceof OrderDetails)) {</span>
+<span class="nc" id="L135">            return false;</span>
+        }
+<span class="nc" id="L137">        OrderDetails other = (OrderDetails) object;</span>
+<span class="nc bnc" id="L138" title="All 8 branches missed.">        if ((this.orderDetailId == null &amp;&amp; other.orderDetailId != null) || (this.orderDetailId != null &amp;&amp; !this.orderDetailId.equals(other.orderDetailId))) {</span>
+<span class="nc" id="L139">            return false;</span>
+        }
+<span class="nc" id="L141">        return true;</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="nc" id="L146">        return &quot;model.OrderDetails[ orderDetailId=&quot; + orderDetailId + &quot; ]&quot;;</span>
+    }
+    
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

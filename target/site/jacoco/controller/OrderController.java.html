@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">controller</a> &gt; <span class="el_source">OrderController.java</span></div><h1>OrderController.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package controller;
+
+import jakarta.servlet.http.HttpSession;
+import java.util.List;
+import model.OrderDetails;
+import model.Orders;
+import model.Users;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import service.OrderDetailsService;
+import service.OrdersService;
+import constant.*;
+import jakarta.enterprise.inject.spi.Producer;
+import model.Products;
+import service.ProductsService;
+/**
+ *
+ * @author admin
+ */
+@Controller
+@RequestMapping(&quot;/order&quot;)
+<span class="nc" id="L32">public class OrderController {</span>
+
+    @Autowired
+    private OrderDetailsService orderDetailsService;
+    
+    @Autowired
+    private ProductsService productService;
+
+    @Autowired
+    private OrdersService ordersService;
+
+    @GetMapping(&quot;/history&quot;)
+    public String orderHistory(
+            HttpSession session,
+            Model model) {
+<span class="nc" id="L47">        Users user = (Users) session.getAttribute(SessionConstants.USER);</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L49">            return &quot;redirect:&quot; + UrlConstants.LOGIN;</span>
+        }
+
+<span class="nc" id="L52">        List&lt;Orders&gt; orders = ordersService.finOrderByUser(user.getUserId());</span>
+
+<span class="nc" id="L54">        model.addAttribute(&quot;orders&quot;, orders);</span>
+<span class="nc" id="L55">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.CART_HISTORY);</span>
+<span class="nc" id="L56">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.CART_HISTORY_PAGE);</span>
+<span class="nc" id="L57">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.ORDER);</span>
+<span class="nc" id="L58">        return ViewPathConstants.USER_LAYOUT;</span>
+    }
+
+    @GetMapping(&quot;/success/{orderId}&quot;)
+    public String orderSuccess(HttpSession session,
+            Model model,
+            @PathVariable(&quot;orderId&quot;) int orderId
+    ) {
+<span class="nc" id="L66">        Users user = (Users) session.getAttribute(SessionConstants.USER);</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L68">            return &quot;redirect:&quot; + UrlConstants.LOGIN;</span>
+        }
+
+<span class="nc" id="L71">        Orders order = ordersService.findById(orderId);</span>
+<span class="nc bnc" id="L72" title="All 4 branches missed.">        if (order == null || !order.getUserId().getUserId().equals(user.getUserId())) {</span>
+<span class="nc" id="L73">            return &quot;redirect:&quot; + UrlConstants.ORDER_HISTORY;</span>
+        }
+
+<span class="nc" id="L76">        List&lt;OrderDetails&gt; orderDetails = orderDetailsService.findByOrder(orderId);</span>
+
+<span class="nc" id="L78">        model.addAttribute(&quot;order&quot;, order);</span>
+<span class="nc" id="L79">        model.addAttribute(&quot;orderDetails&quot;, orderDetails);</span>
+<span class="nc" id="L80">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.CART_SUCCESS);</span>
+<span class="nc" id="L81">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.CART_SUCCESS_PAGE);</span>
+<span class="nc" id="L82">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.ORDER);</span>
+<span class="nc" id="L83">        return ViewPathConstants.USER_LAYOUT;</span>
+    }
+
+    @GetMapping(&quot;/detail/{orderId}&quot;)
+    public String orderDetails(@PathVariable(&quot;orderId&quot;) int orderId,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
+<span class="nc" id="L92">        Users user = (Users) session.getAttribute(SessionConstants.USER);</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L94">           return &quot;redirect:&quot; + UrlConstants.LOGIN;</span>
+        }
+<span class="nc" id="L96">        Orders order = null;</span>
+        try {
+<span class="nc" id="L98">            order = ordersService.findById(orderId);</span>
+<span class="nc bnc" id="L99" title="All 4 branches missed.">            if (order == null || !order.getUserId().getUserId().equals(user.getUserId())) {</span>
+<span class="nc" id="L100">                redirectAttributes.addFlashAttribute(MessageConstants.MESSAGE, &quot;Bạn ko có quyền xem đơn hàng này&quot;);</span>
+<span class="nc" id="L101">                redirectAttributes.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L102">                return &quot;redirect:&quot; + UrlConstants.ORDER_HISTORY;</span>
+            }
+<span class="nc" id="L104">        } catch (Exception e) {</span>
+<span class="nc" id="L105">            e.printStackTrace();</span>
+<span class="nc" id="L106">            redirectAttributes.addFlashAttribute(MessageConstants.MESSAGE, e.getMessage());</span>
+<span class="nc" id="L107">            redirectAttributes.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L108">            return &quot;redirect:&quot; + UrlConstants.ORDER_HISTORY;</span>
+<span class="nc" id="L109">        }</span>
+
+<span class="nc" id="L111">        List&lt;OrderDetails&gt; orderDetails = orderDetailsService.findByOrder(orderId);</span>
+<span class="nc" id="L112">        model.addAttribute(&quot;order&quot;, order);</span>
+<span class="nc" id="L113">        model.addAttribute(&quot;orderDetails&quot;, orderDetails);</span>
+<span class="nc" id="L114">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ORDERDETAIL + orderId);</span>
+<span class="nc" id="L115">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.ORDERDETAIL_PAGE);</span>
+<span class="nc" id="L116">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.ORDER);</span>
+
+<span class="nc" id="L118">        return ViewPathConstants.USER_LAYOUT;</span>
+    }
+
+    @PostMapping(&quot;/cancel/{orderId}&quot;)
+    public String cancelOrder(
+            HttpSession session,
+            RedirectAttributes redirectAttributes,
+            @PathVariable(&quot;orderId&quot;) int orderId
+    ) {
+<span class="nc" id="L127">        Users user = (Users) session.getAttribute(SessionConstants.USER);</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L129">            return &quot;redirect:&quot; + UrlConstants.LOGIN;</span>
+        }
+
+        try {
+<span class="nc" id="L133">            Orders order = ordersService.findById(orderId);</span>
+
+<span class="nc bnc" id="L135" title="All 4 branches missed.">            if (order == null || !order.getUserId().getUserId().equals(user.getUserId())) {</span>
+<span class="nc" id="L136">                redirectAttributes.addFlashAttribute(MessageConstants.MESSAGE, &quot;Bạn ko có quyền hủy đơn hàng này&quot;);</span>
+<span class="nc" id="L137">                redirectAttributes.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L138">                return &quot;redirect:&quot; + UrlConstants.ORDER_HISTORY;</span>
+            }
+
+<span class="nc bnc" id="L141" title="All 2 branches missed.">            if (!&quot;Pending&quot;.equals(order.getStatus())) {</span>
+<span class="nc" id="L142">                redirectAttributes.addFlashAttribute(MessageConstants.MESSAGE, &quot;Ko thể hủy đơn hàng&quot;);</span>
+<span class="nc" id="L143">                redirectAttributes.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L144">                return &quot;redirect:&quot; + UrlConstants.ORDER_DETAIL + orderId;</span>
+            }
+<span class="nc" id="L146">            List&lt;OrderDetails&gt; orderDetail = orderDetailsService.findByOrder(orderId);</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">            for (OrderDetails item : orderDetail) {</span>
+<span class="nc" id="L148">                Products product = item.getProductId();</span>
+<span class="nc" id="L149">                product.setStockQuantity(product.getStockQuantity() + item.getQuantity());</span>
+<span class="nc" id="L150">                productService.update(product);</span>
+<span class="nc" id="L151">            }</span>
+            
+<span class="nc" id="L153">            order.setStatus(&quot;Cancelled&quot;);</span>
+<span class="nc" id="L154">            ordersService.update(order);</span>
+
+<span class="nc" id="L156">            redirectAttributes.addFlashAttribute(MessageConstants.MESSAGE, &quot;Xóa sản đơn hàng thành công&quot;);</span>
+<span class="nc" id="L157">            redirectAttributes.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L158">        } catch (Exception e) {</span>
+<span class="nc" id="L159">            e.printStackTrace();</span>
+<span class="nc" id="L160">            redirectAttributes.addFlashAttribute(MessageConstants.MESSAGE, e.getMessage());</span>
+<span class="nc" id="L161">            redirectAttributes.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L162">        }</span>
+
+<span class="nc" id="L164">        return &quot;redirect:&quot; + UrlConstants.ORDER_HISTORY;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

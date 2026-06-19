@@ -1,0 +1,124 @@
+<%-- 
+    Document   : category
+    Created on : Feb 1, 2026, 5:23:30 PM
+    Author     : admin
+--%>
+<!DOCTYPE html>
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+
+<div class="page-bg">
+
+    <div class="page-header">
+        <div>
+            <h1>Quản lý danh mục</h1>
+            <p>Quản lý các danh mục sản phẩm bánh</p>
+        </div>
+
+        <a class="btn-add"
+           href="${pageContext.request.contextPath}/admin/categories/add">
+            <i class="fa fa-plus"></i> Thêm danh mục
+        </a>
+    </div>
+
+    <div class="category-grid">
+
+        <c:forEach items="${categories}" var="c">
+
+            <div class="category-card">
+
+                <h3>
+                    <i class="fa fa-folder"></i> ${c.categoryName}
+                </h3>
+
+                <p>${c.description}</p>
+
+                <div class="card-actions">
+
+                    <a class="btn-edit"
+                       href="${pageContext.request.contextPath}/admin/categories/edit/${c.categoryId}">
+                        <i class="fa fa-pen"></i> Sửa
+                    </a>
+
+                    <a class="btn-delete"
+                       href="${pageContext.request.contextPath}/admin/categories/delete/${c.categoryId}"
+                       onclick="return confirm('Xóa danh mục?')">
+
+                        <i class="fa fa-trash"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </c:forEach>
+
+    </div>
+
+</div>
+<c:if test="${not empty message}">
+    <div class="toast-message ${messageType}">
+        <i class="fa ${messageType == 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+        ${message}
+    </div>
+
+    <style>
+        .toast-message {
+            position: fixed;
+            top: 100px;
+            right: 20px !important;
+            background: white;
+            padding: 14px 22px;
+            border-radius: 12px !important;
+            box-shadow: 0 8px 24px rgba(13,31,60,0.12) !important;
+            display: flex;
+            align-items: center;
+            gap: 12px !important;
+            z-index: 9999;
+            animation: slideInRight 0.4s ease-out !important;
+        }
+
+        .toast-message.success {
+            border-left: 4px solid #2E7D5A;
+        }
+        .toast-message.success i {
+            color: #2E7D5A;
+            font-size: 19px;
+        }
+        .toast-message.error   {
+            border-left: 4px solid #B83232;
+        }
+        .toast-message.error i {
+            color: #B83232;
+            font-size: 19px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            to {
+                opacity: 0;
+                transform: translateX(400px);
+            }
+        }
+    </style>
+    <script>
+        setTimeout(function () {
+            const toast = document.querySelector('.toast-message');
+            if (toast) {
+                toast.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => toast.remove(), 300);
+            }
+        }, 3000);
+    </script>   
+</c:if>      

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaymentController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">controller</a> &gt; <span class="el_source">PaymentController.java</span></div><h1>PaymentController.java</h1><pre class="source lang-java linenums">package controller;
+
+import jakarta.servlet.http.HttpSession;
+import model.Orders;
+import model.Users;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import service.OrdersService;
+import constant.*;
+
+@Controller
+@RequestMapping(&quot;/payment&quot;)
+<span class="nc" id="L19">public class PaymentController {</span>
+    
+    @Autowired
+    private OrdersService ordersService;
+    
+    @GetMapping(&quot;/qr&quot;)
+    public String showQR(
+            @RequestParam(&quot;orderId&quot;) int orderId,
+            HttpSession session,
+            Model model,
+            RedirectAttributes ra
+    ) {
+<span class="nc" id="L31">        Users user = (Users) session.getAttribute(SessionConstants.USER);</span>
+<span class="nc bnc" id="L32" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L33">            return &quot;redirect:&quot; + UrlConstants.LOGIN;</span>
+        }
+        
+<span class="nc" id="L36">        Orders order = ordersService.findById(orderId);</span>
+        
+        // Check quyền xem đơn
+<span class="nc bnc" id="L39" title="All 4 branches missed.">        if (order == null || !order.getUserId().getUserId().equals(user.getUserId())) {</span>
+<span class="nc" id="L40">            ra.addFlashAttribute(&quot;message&quot;, &quot;Không tìm thấy đơn hàng!&quot;);</span>
+<span class="nc" id="L41">            ra.addFlashAttribute(&quot;messageType&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L42">            return &quot;redirect:&quot; + UrlConstants.ORDER_HISTORY;</span>
+        }
+        
+        // Tạo QR code URL
+<span class="nc" id="L46">        String qrContent = generateQRContent(order);</span>
+        
+<span class="nc" id="L48">        model.addAttribute(&quot;order&quot;, order);</span>
+<span class="nc" id="L49">        model.addAttribute(&quot;qrContent&quot;, qrContent);</span>
+<span class="nc" id="L50">        model.addAttribute(ViewConstants.PAGE_TITLE, &quot;Thanh toán&quot;);</span>
+<span class="nc" id="L51">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.PAYMENT_QR_PAGE);</span>
+<span class="nc" id="L52">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.PAYMENT);</span>
+        
+<span class="nc" id="L54">        return ViewPathConstants.USER_LAYOUT;</span>
+    }
+    
+    @PostMapping(&quot;/confirm&quot;)
+    public String confirmPayment(
+            @RequestParam(&quot;orderId&quot;) int orderId,
+            HttpSession session,
+            RedirectAttributes ra
+    ) {
+<span class="nc" id="L63">        Users user = (Users) session.getAttribute(SessionConstants.USER);</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L65">            return &quot;redirect:&quot; + UrlConstants.LOGIN;</span>
+        }
+        
+<span class="nc" id="L68">        Orders order = ordersService.findById(orderId);</span>
+<span class="nc bnc" id="L69" title="All 4 branches missed.">        if (order == null || !order.getUserId().getUserId().equals(user.getUserId())) {</span>
+<span class="nc" id="L70">            ra.addFlashAttribute(&quot;message&quot;, &quot;Không tìm thấy đơn hàng!&quot;);</span>
+<span class="nc" id="L71">            ra.addFlashAttribute(&quot;messageType&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L72">            return &quot;redirect:&quot; + UrlConstants.ORDER_HISTORY;</span>
+        }
+        
+<span class="nc" id="L75">        ra.addFlashAttribute(&quot;message&quot;, &quot;Đơn hàng đã được tạo! Vui lòng chờ xác nhận.&quot;);</span>
+<span class="nc" id="L76">        ra.addFlashAttribute(&quot;messageType&quot;, &quot;success&quot;);</span>
+        
+<span class="nc" id="L78">        return &quot;redirect:&quot; + UrlConstants.ORDER_SUCCESS + orderId;</span>
+    }
+    
+    /**
+     * Tạo URL QR Code theo chuẩn VietQR
+     */
+    private String generateQRContent(Orders order) {
+<span class="nc" id="L85">        String bankCode = &quot;BIDV&quot;;  // VCB</span>
+<span class="nc" id="L86">        String accountNo = &quot;8830016176&quot;;  // Số TK của bạn</span>
+<span class="nc" id="L87">        String accountName = &quot;PHAM DUY KHANH&quot;;  // Tên TK</span>
+        
+        // Chuyển BigDecimal sang String, bỏ dấu chấm thập phân
+<span class="nc" id="L90">        String amount = order.getTotalPrice().toString().replace(&quot;.&quot;, &quot;&quot;);</span>
+        
+        // Nội dung chuyển khoản
+<span class="nc" id="L93">        String description = &quot;DH&quot; + order.getOrderId();</span>
+        
+        // URL VietQR
+<span class="nc" id="L96">        return String.format(</span>
+            &quot;https://res.cloudinary.com/dhwtycrov/image/upload/v1773165813/xfktoznli6qmlzxpfzmm.jpg&quot;,
+            bankCode, accountNo, amount, description, accountName
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

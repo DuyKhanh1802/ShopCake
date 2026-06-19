@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WebConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">config</a> &gt; <span class="el_source">WebConfig.java</span></div><h1>WebConfig.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package config;
+
+import interceptor.AdminInterceptor;
+import interceptor.AlreadyLoginInterceptor;
+import interceptor.UserInterceptor;
+import jakarta.servlet.MultipartConfigElement;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.util.unit.DataSize;
+import org.springframework.web.filter.CharacterEncodingFilter;
+import org.springframework.web.multipart.MultipartResolver;
+import org.springframework.web.servlet.ViewResolver;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+import org.springframework.web.servlet.config.annotation.ViewResolverRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.view.InternalResourceViewResolver;
+import org.springframework.web.servlet.view.JstlView;
+import org.springframework.web.multipart.support.StandardServletMultipartResolver;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+
+@Configuration
+@EnableWebMvc
+@ComponentScan(basePackages = {&quot;controller&quot;, &quot;repository&quot;, &quot;config&quot;, &quot;service&quot;})
+<span class="nc" id="L32">public class WebConfig implements WebMvcConfigurer {</span>
+
+    @Bean
+    public ViewResolver viewResolver() {
+<span class="nc" id="L36">        InternalResourceViewResolver bean = new InternalResourceViewResolver();</span>
+<span class="nc" id="L37">        bean.setViewClass(JstlView.class);</span>
+<span class="nc" id="L38">        bean.setPrefix(&quot;/views/&quot;);</span>
+<span class="nc" id="L39">        bean.setSuffix(&quot;.jsp&quot;);</span>
+<span class="nc" id="L40">        return bean;</span>
+    }
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+<span class="nc" id="L45">        registry.addResourceHandler(&quot;/assets/**&quot;)</span>
+<span class="nc" id="L46">                .addResourceLocations(&quot;/assets/&quot;);</span>
+<span class="nc" id="L47">    }</span>
+
+    @Bean
+    public StandardServletMultipartResolver multipartResolver() {
+<span class="nc" id="L51">        return new StandardServletMultipartResolver();</span>
+    }
+
+    @Bean
+    public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
+<span class="nc" id="L56">        PropertySourcesPlaceholderConfigurer configurer = new PropertySourcesPlaceholderConfigurer();</span>
+<span class="nc" id="L57">        configurer.setLocation(new ClassPathResource(&quot;cloudinary.properties&quot;));</span>
+<span class="nc" id="L58">        configurer.setIgnoreResourceNotFound(true); // Không crash nếu không tìm thấy file</span>
+<span class="nc" id="L59">        return configurer;</span>
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+<span class="nc" id="L64">        registry.addInterceptor(new AdminInterceptor())</span>
+<span class="nc" id="L65">                .addPathPatterns(&quot;/admin/**&quot;);  // ← Chặn TẤT CẢ /admin/*</span>
+
+<span class="nc" id="L67">        registry.addInterceptor(new UserInterceptor())</span>
+<span class="nc" id="L68">                .addPathPatterns(&quot;/cart/**&quot;, &quot;/checkout/**&quot;, &quot;/order/**&quot;, &quot;/account/**&quot;);</span>
+
+<span class="nc" id="L70">        registry.addInterceptor(new AlreadyLoginInterceptor())</span>
+<span class="nc" id="L71">                .addPathPatterns(&quot;/auth/login&quot;, &quot;/auth/register&quot;);</span>
+<span class="nc" id="L72">    }</span>
+
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">controller</a> &gt; <span class="el_source">AdminController.java</span></div><h1>AdminController.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package controller;
+
+import constant.CssConstants;
+import constant.PageTitleConstants;
+import constant.ViewConstants;
+import constant.ViewPathConstants;
+import jakarta.servlet.http.HttpSession;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import model.Orders;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import service.OrderDetailsService;
+import service.OrdersService;
+import service.ProductsService;
+import service.UsersService;
+
+/**
+ *
+ * @author admin
+ */
+@Controller
+@RequestMapping(&quot;/admin&quot;)
+<span class="nc" id="L36">public class AdminController {</span>
+
+    @Autowired
+    private OrdersService ordersService;
+
+    @Autowired
+    private ProductsService productsService;
+
+    @Autowired
+    private UsersService usersService;
+
+    @Autowired
+    private OrderDetailsService orderDetailsService;
+
+    @GetMapping(&quot;/dashboard&quot;)
+    public String dashboard(HttpSession session, Model model) {
+
+<span class="nc" id="L53">        LocalDate now = LocalDate.now();</span>
+<span class="nc" id="L54">        int currentMonth = now.getMonthValue();</span>
+<span class="nc" id="L55">        int currentYear = now.getYear();</span>
+
+<span class="nc" id="L57">        List&lt;Orders&gt; allOrders = ordersService.findAllOrderExceptXCart();</span>
+
+<span class="nc" id="L59">        BigDecimal currentRevenue = allOrders.stream()</span>
+<span class="nc" id="L60">                .filter(o -&gt; isInMonth(o, currentMonth, currentYear))</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">                .filter(o -&gt; !&quot;Cancelled&quot;.equals(o.getStatus()))</span>
+<span class="nc" id="L62">                .map(Orders::getTotalPrice)</span>
+<span class="nc" id="L63">                .reduce(BigDecimal.ZERO, BigDecimal::add);</span>
+
+<span class="nc" id="L65">        long currentOrders = allOrders.stream()</span>
+<span class="nc" id="L66">                .filter(o -&gt; isInMonth(o, currentMonth, currentYear))</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">                .filter(o -&gt; !&quot;Cancelled&quot;.equals(o.getStatus()))</span>
+<span class="nc" id="L68">                .count();</span>
+
+<span class="nc" id="L70">        long totalCustomers = usersService.countUser();</span>
+
+<span class="nc" id="L72">        long totalProducts = productsService.countAllProducts();</span>
+
+<span class="nc" id="L74">        long productsInStock = productsService.countProductInStock();</span>
+
+<span class="nc" id="L76">        List&lt;Orders&gt; recentOrders = ordersService.findRecentOrder(5);</span>
+
+<span class="nc" id="L78">        List&lt;Map&lt;String, Object&gt;&gt; topProducts = getTopSellingProducts(5);</span>
+
+<span class="nc" id="L80">        model.addAttribute(&quot;totalRevenue&quot;, currentRevenue);</span>
+<span class="nc" id="L81">        model.addAttribute(&quot;totalOrders&quot;, currentOrders);</span>
+<span class="nc" id="L82">        model.addAttribute(&quot;totalCustomers&quot;, totalCustomers);</span>
+<span class="nc" id="L83">        model.addAttribute(&quot;totalProducts&quot;, totalProducts);</span>
+<span class="nc" id="L84">        model.addAttribute(&quot;productsInStock&quot;, productsInStock);</span>
+<span class="nc" id="L85">        model.addAttribute(&quot;recentOrders&quot;, recentOrders);</span>
+<span class="nc" id="L86">        model.addAttribute(&quot;topProducts&quot;, topProducts);</span>
+<span class="nc" id="L87">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.DASHBOARD);</span>
+<span class="nc" id="L88">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.DASHBOARD_PAGE);</span>
+<span class="nc" id="L89">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.DASHBOARD);</span>
+
+<span class="nc" id="L91">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+
+    private boolean isInMonth(Orders order, int month, int year) {
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        if (order.getOrderDate() == null) {</span>
+<span class="nc" id="L96">            return false;</span>
+        }
+<span class="nc" id="L98">        LocalDate orderDate = order.getOrderDate().toInstant()</span>
+<span class="nc" id="L99">                .atZone(ZoneId.systemDefault()).toLocalDate();</span>
+<span class="nc bnc" id="L100" title="All 4 branches missed.">        return orderDate.getMonthValue() == month &amp;&amp; orderDate.getYear() == year;</span>
+    }
+
+    private List&lt;Map&lt;String, Object&gt;&gt; getTopSellingProducts(int limit) {
+<span class="nc" id="L104">        List&lt;Object[]&gt; results = orderDetailsService.getTopSellingProducts(limit);</span>
+
+<span class="nc" id="L106">        return results.stream()</span>
+<span class="nc" id="L107">                .map(row -&gt; {</span>
+<span class="nc" id="L108">                    Map&lt;String, Object&gt; map = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L109">                    map.put(&quot;productName&quot;, row[1]);</span>
+<span class="nc" id="L110">                    map.put(&quot;soldCount&quot;, row[2]);</span>
+<span class="nc" id="L111">                    map.put(&quot;revenue&quot;, row[3]);</span>
+<span class="nc" id="L112">                    return map;</span>
+                })
+<span class="nc" id="L114">                .collect(Collectors.toList());</span>
+    }
+    
+    @GetMapping(&quot;/revenue&quot;)
+    public String report(Model model) {
+        
+        // KHÔNG CẦN LOGIC GÌ CẢ - JSP ĐÃ HARD CODE HẾT DATA
+        
+<span class="nc" id="L122">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.REVENUE);</span>
+<span class="nc" id="L123">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.REVENUE_PAGE);</span>
+<span class="nc" id="L124">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.REVENUE);</span>
+        
+<span class="nc" id="L126">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: repository.UsersRepoTest
+-------------------------------------------------------------------------------
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.595 s -- in repository.UsersRepoTest

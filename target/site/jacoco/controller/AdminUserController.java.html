@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminUserController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">controller</a> &gt; <span class="el_source">AdminUserController.java</span></div><h1>AdminUserController.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package controller;
+
+import java.util.List;
+import model.Users;
+import org.mindrot.jbcrypt.BCrypt;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import service.UsersService;
+import constant.*;
+import jakarta.validation.Valid;
+import model.Roles;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import service.RolesService;
+
+@Controller
+@RequestMapping(&quot;/admin&quot;)
+<span class="nc" id="L29">public class AdminUserController {</span>
+
+    @Autowired
+    private UsersService userService;
+
+    @Autowired
+    private RolesService roleService;
+
+    @GetMapping(&quot;/user&quot;)
+    public String list(Model model,
+            @RequestParam(value = &quot;search&quot;, required = false) String search
+    ) {
+
+<span class="nc" id="L42">        List&lt;Users&gt; users = userService.findAll();</span>
+<span class="nc bnc" id="L43" title="All 4 branches missed.">        if (search != null &amp;&amp; !search.isEmpty()) {</span>
+<span class="nc" id="L44">            String searchLower = search.toLowerCase();</span>
+<span class="nc" id="L45">            users = users.stream()</span>
+<span class="nc bnc" id="L46" title="All 4 branches missed.">                    .filter(u -&gt; (u.getFullName() != null &amp;&amp; u.getFullName().contains(searchLower))</span>
+<span class="nc bnc" id="L47" title="All 4 branches missed.">                    || (u.getEmail() != null &amp;&amp; u.getEmail().contains(searchLower))</span>
+<span class="nc bnc" id="L48" title="All 4 branches missed.">                    || (u.getPhone() != null &amp;&amp; u.getPhone().contains(searchLower))</span>
+<span class="nc" id="L49">                    ).toList();</span>
+        }
+<span class="nc" id="L51">        model.addAttribute(&quot;searchKeyword&quot;, search);</span>
+<span class="nc" id="L52">        model.addAttribute(&quot;users&quot;, users);</span>
+<span class="nc" id="L53">        model.addAttribute(&quot;total&quot;, users.size());</span>
+<span class="nc" id="L54">        long active = users.stream()</span>
+<span class="nc" id="L55">                .filter(u -&gt; u.getStatus()).count();</span>
+<span class="nc" id="L56">        model.addAttribute(&quot;active&quot;, active);</span>
+
+<span class="nc" id="L58">        long admin = users.stream()</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">                .filter(u -&gt; u.getRoleId().getRoleId() == 1)</span>
+<span class="nc" id="L60">                .count();</span>
+
+<span class="nc" id="L62">        model.addAttribute(&quot;admin&quot;, admin);</span>
+<span class="nc" id="L63">        model.addAttribute(&quot;customer&quot;, users.size() - admin);</span>
+
+<span class="nc" id="L65">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.USER);</span>
+<span class="nc" id="L66">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.USER);</span>
+<span class="nc" id="L67">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.USER);</span>
+<span class="nc" id="L68">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+
+    @GetMapping(&quot;/user/add&quot;)
+    public String addUser(Model model) {
+<span class="nc" id="L73">        model.addAttribute(&quot;user&quot;, new Users());</span>
+<span class="nc" id="L74">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ADD_USER);</span>
+<span class="nc" id="L75">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.ADD_USER_PAGE);</span>
+<span class="nc" id="L76">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.USER_MODAL);</span>
+<span class="nc" id="L77">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+
+    @PostMapping(&quot;/user/add&quot;)
+    public String saveUser(@Valid @ModelAttribute Users user,
+            BindingResult result,
+            Model model,
+            RedirectAttributes ra) {
+<span class="nc bnc" id="L85" title="All 2 branches missed.">        if (result.hasErrors()) {</span>
+<span class="nc" id="L86">            String error = result.getAllErrors().get(0).getDefaultMessage();</span>
+<span class="nc" id="L87">            model.addAttribute(MessageConstants.MESSAGE, error);</span>
+<span class="nc" id="L88">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L89">            model.addAttribute(&quot;user&quot;, user);</span>
+
+<span class="nc" id="L91">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ADD_USER);</span>
+<span class="nc" id="L92">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.ADD_USER_PAGE);</span>
+<span class="nc" id="L93">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.USER_MODAL);</span>
+<span class="nc" id="L94">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+
+        }
+
+        try {
+<span class="nc" id="L99">            String hashed = BCrypt.hashpw(user.getPassword(), BCrypt.gensalt());</span>
+<span class="nc" id="L100">            user.setPassword(hashed);</span>
+<span class="nc" id="L101">            user.setStatus(true);</span>
+<span class="nc" id="L102">            userService.create(user);</span>
+<span class="nc" id="L103">            ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Thêm thành công&quot;);</span>
+<span class="nc" id="L104">            ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L105">            return &quot;redirect:&quot; + UrlConstants.ADMIN_USER;</span>
+<span class="nc" id="L106">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L107">            model.addAttribute(MessageConstants.MESSAGE, e.getMessage());</span>
+<span class="nc" id="L108">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L109">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ADD_USER);</span>
+<span class="nc" id="L110">            model.addAttribute(&quot;user&quot;, user);</span>
+<span class="nc" id="L111">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.ADD_USER_PAGE);</span>
+<span class="nc" id="L112">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.USER_MODAL);</span>
+<span class="nc" id="L113">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+    }
+
+    // ================= FORM EDIT =================
+    @GetMapping(&quot;/user/edit/{id}&quot;)
+    public String editUser(@PathVariable(&quot;id&quot;) int id, Model model) {
+<span class="nc" id="L120">        model.addAttribute(&quot;user&quot;, userService.getById(id));</span>
+<span class="nc" id="L121">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.EDIT_USER);</span>
+<span class="nc" id="L122">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.EDIT_USER_PAGE);</span>
+<span class="nc" id="L123">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.USER_MODAL);</span>
+<span class="nc" id="L124">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+
+    // ================= UPDATE =================
+    @PostMapping(&quot;/user/edit&quot;)
+    public String updateUser(@Valid @ModelAttribute Users user,
+            BindingResult result,
+            RedirectAttributes ra,
+            Model model) {
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        if (result.hasErrors()) {</span>
+<span class="nc" id="L134">            String error = result.getAllErrors().get(0).getDefaultMessage();</span>
+<span class="nc" id="L135">            model.addAttribute(MessageConstants.MESSAGE, error);</span>
+<span class="nc" id="L136">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L137">            model.addAttribute(&quot;user&quot;, user);</span>
+<span class="nc" id="L138">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.EDIT_USER);</span>
+<span class="nc" id="L139">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.EDIT_USER_PAGE);</span>
+<span class="nc" id="L140">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.USER_MODAL);</span>
+<span class="nc" id="L141">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+        try {
+<span class="nc" id="L144">            user.setStatus(true);</span>
+<span class="nc" id="L145">            userService.update(user);</span>
+<span class="nc" id="L146">            ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Cập nhật thành công&quot;);</span>
+<span class="nc" id="L147">            ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L148">            return &quot;redirect:&quot; + UrlConstants.ADMIN_USER;</span>
+<span class="nc" id="L149">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L150">            model.addAttribute(MessageConstants.MESSAGE, e.getMessage());</span>
+<span class="nc" id="L151">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L152">            model.addAttribute(&quot;user&quot;, user);</span>
+<span class="nc" id="L153">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.EDIT_USER);</span>
+<span class="nc" id="L154">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.EDIT_USER_PAGE);</span>
+<span class="nc" id="L155">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.USER_MODAL);</span>
+<span class="nc" id="L156">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+    }
+
+    // ================= DELETE =================
+    @GetMapping(&quot;/user/delete/{id}&quot;)
+    public String deleteUser(@PathVariable(&quot;id&quot;) int id,
+            RedirectAttributes ra) {
+<span class="nc" id="L164">        ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Xóa thành công&quot;);</span>
+<span class="nc" id="L165">        ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L166">        userService.delete(id);</span>
+<span class="nc" id="L167">        return &quot;redirect:&quot; + UrlConstants.ADMIN_USER;</span>
+    }
+
+    @GetMapping(&quot;/role&quot;)
+    public String role(Model model) {
+
+<span class="nc" id="L173">        List&lt;Roles&gt; roles = roleService.findAll();</span>
+<span class="nc" id="L174">        model.addAttribute(&quot;roles&quot;, roles);</span>
+
+<span class="nc" id="L176">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ROLE);</span>
+<span class="nc" id="L177">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.ROLE_PAGE);</span>
+<span class="nc" id="L178">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.ROLE);</span>
+<span class="nc" id="L179">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+
+    @GetMapping(&quot;/role/add&quot;)
+    public String addRole(Model model) {
+<span class="nc" id="L184">        model.addAttribute(&quot;role&quot;, new Roles());</span>
+<span class="nc" id="L185">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ADD_ROLE);</span>
+<span class="nc" id="L186">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.ADD_ROLE_PAGE);</span>
+<span class="nc" id="L187">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.ROLE_MODAl);</span>
+<span class="nc" id="L188">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+
+    @PostMapping(&quot;/role/add&quot;)
+    public String saveRole(@Valid @ModelAttribute Roles role,
+            BindingResult result,
+            Model model,
+            RedirectAttributes ra) {
+<span class="nc bnc" id="L196" title="All 2 branches missed.">        if (result.hasErrors()) {</span>
+<span class="nc" id="L197">            String error = result.getAllErrors().get(0).getDefaultMessage();</span>
+<span class="nc" id="L198">            model.addAttribute(MessageConstants.MESSAGE, error);</span>
+<span class="nc" id="L199">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L200">            model.addAttribute(&quot;role&quot;, role);</span>
+<span class="nc" id="L201">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ADD_ROLE);</span>
+<span class="nc" id="L202">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.ADD_ROLE_PAGE);</span>
+<span class="nc" id="L203">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.ROLE_MODAl);</span>
+<span class="nc" id="L204">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+
+        try {
+<span class="nc" id="L208">            roleService.create(role);</span>
+<span class="nc" id="L209">            ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Thêm thành công&quot;);</span>
+<span class="nc" id="L210">            ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L211">            return &quot;redirect:&quot; + UrlConstants.ADMIN_ROLE;</span>
+<span class="nc" id="L212">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L213">            model.addAttribute(MessageConstants.MESSAGE, e.getMessage());</span>
+<span class="nc" id="L214">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L215">            model.addAttribute(&quot;role&quot;, role);</span>
+<span class="nc" id="L216">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ADD_ROLE);</span>
+<span class="nc" id="L217">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.ADD_ROLE_PAGE);</span>
+<span class="nc" id="L218">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.ROLE_MODAl);</span>
+<span class="nc" id="L219">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+    }
+
+    @GetMapping(&quot;/role/edit/{id}&quot;)
+    public String editRole(@PathVariable(&quot;id&quot;) int id, Model model) {
+<span class="nc" id="L225">        model.addAttribute(&quot;role&quot;, roleService.findById(id));</span>
+<span class="nc" id="L226">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.EDIT_ROLE);</span>
+<span class="nc" id="L227">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.EDIT_ROLE_PAGE);</span>
+<span class="nc" id="L228">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.ROLE_MODAl);</span>
+<span class="nc" id="L229">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+
+    @PostMapping(&quot;/role/edit&quot;)
+    public String updateRole(@Valid @ModelAttribute Roles role,
+            BindingResult result,
+            Model model,
+            RedirectAttributes ra) {
+<span class="nc bnc" id="L237" title="All 2 branches missed.">        if (result.hasErrors()) {</span>
+<span class="nc" id="L238">            String error = result.getAllErrors().get(0).getDefaultMessage();</span>
+<span class="nc" id="L239">            model.addAttribute(MessageConstants.MESSAGE, error);</span>
+<span class="nc" id="L240">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L241">            model.addAttribute(&quot;role&quot;, role);</span>
+<span class="nc" id="L242">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.EDIT_ROLE);</span>
+<span class="nc" id="L243">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.EDIT_ROLE_PAGE);</span>
+<span class="nc" id="L244">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.ROLE_MODAl);</span>
+<span class="nc" id="L245">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+
+        try {
+<span class="nc" id="L249">            roleService.update(role);</span>
+<span class="nc" id="L250">            ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Cập nhật thành công&quot;);</span>
+<span class="nc" id="L251">            ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L252">            return &quot;redirect:&quot; + UrlConstants.ADMIN_ROLE;</span>
+<span class="nc" id="L253">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L254">            model.addAttribute(MessageConstants.MESSAGE, e.getMessage());</span>
+<span class="nc" id="L255">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L256">            model.addAttribute(&quot;role&quot;, role);</span>
+<span class="nc" id="L257">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.EDIT_ROLE);</span>
+<span class="nc" id="L258">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.EDIT_ROLE_PAGE);</span>
+<span class="nc" id="L259">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.ROLE_MODAl);</span>
+<span class="nc" id="L260">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+    }
+
+    @GetMapping(&quot;/role/delete/{id}&quot;)
+    public String deleteRole(@PathVariable(&quot;id&quot;) int id,
+            RedirectAttributes ra) {
+<span class="nc" id="L267">        ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Xóa thành công&quot;);</span>
+<span class="nc" id="L268">        ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L269">        roleService.delete(id);</span>
+<span class="nc" id="L270">        return &quot;redirect:&quot; + UrlConstants.ADMIN_ROLE;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

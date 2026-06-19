@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WebInitializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">config</a> &gt; <span class="el_source">WebInitializer.java</span></div><h1>WebInitializer.java</h1><pre class="source lang-java linenums">    /*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package config;
+
+/**
+ *
+ * @author admin
+ */
+import jakarta.servlet.MultipartConfigElement;
+import jakarta.servlet.ServletRegistration;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.web.servlet.DispatcherServlet;
+import org.springframework.web.servlet.support.AbstractAnnotationConfigDispatcherServletInitializer;
+
+<span class="nc" id="L17">public class WebInitializer</span>
+        extends AbstractAnnotationConfigDispatcherServletInitializer {
+
+    @Override
+    protected Class&lt;?&gt;[] getRootConfigClasses() {
+<span class="nc" id="L22">        return null;</span>
+    }
+
+    @Override
+    protected Class&lt;?&gt;[] getServletConfigClasses() {
+<span class="nc" id="L27">        return new Class[]{WebConfig.class};</span>
+    }
+
+    @Override
+    protected String[] getServletMappings() {
+<span class="nc" id="L32">        return new String[]{&quot;/&quot;};</span>
+    }
+    
+   @Override
+    protected void customizeRegistration(ServletRegistration.Dynamic registration) {
+<span class="nc" id="L37">        registration.setMultipartConfig(</span>
+                new MultipartConfigElement(
+                        &quot;&quot;,
+                        5 * 1024 * 1024,
+                        5 * 1024 * 1024,
+                        0
+                )
+        );
+<span class="nc" id="L45">    }</span>
+  
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

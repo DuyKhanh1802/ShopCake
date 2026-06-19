@@ -1,0 +1,102 @@
+/* ===== ADMIN HEADER — NAVY + BAKERY BG IMAGE ===== */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 36px;
+    border-bottom: 1px solid rgba(168,196,224,0.2);
+    box-shadow: 0 4px 20px rgba(13,31,60,0.2);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    overflow: hidden;
+    background-image: url('https://res.cloudinary.com/dhwtycrov/image/upload/v1771559296/cf8hd7rkgqfpj96nvptr.png');
+    background-size: cover;
+    background-position: center;
+    font-family: 'Playfair Display', serif !important;
+}
+
+/* ===== HEADER LEFT ===== */
+.header-left { flex: 1; }
+
+.header-left h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #FFFFFF 0%, #A8C4E0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 0.2px;
+}
+
+.header-left p {
+    color: rgba(168,196,224,0.8);
+    margin: 4px 0 0;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* ===== HEADER RIGHT ===== */
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-right > div {
+    text-align: right;
+    font-weight: 600;
+    font-size: 14px;
+    color: #FFFFFF;
+    line-height: 1.6;
+}
+
+.header-right > div small,
+.header-right > div span {
+    color: rgba(168,196,224,0.85);
+    font-size: 12px;
+    font-weight: 400;
+    display: block;
+}
+
+/* ===== AVATAR TRÒN ===== */
+.admin-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1B3A6B 0%, #2E5FA3 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: #FFFFFF;
+    flex-shrink: 0;
+    border: 2px solid rgba(168,196,224,0.5);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-transform: uppercase;
+}
+
+.admin-avatar:hover {
+    transform: scale(1.07);
+    border-color: #A8C4E0;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+}
+
+@media (max-width: 768px) {
+    .admin-header {
+        padding: 14px 20px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .header-left h2 { font-size: 20px; }
+    .header-right { width: 100%; }
+    .header-right > div { width: 100%; text-align: left; }
+}

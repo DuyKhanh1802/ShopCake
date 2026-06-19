@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CartService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">service</a> &gt; <span class="el_source">CartService.java</span></div><h1>CartService.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package service;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+import model.OrderDetails;
+import model.Orders;
+import model.Products;
+import model.Users;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import validation.Validation;
+
+/**
+ *
+ * @author admin
+ */
+@Service
+<span class="nc" id="L23">public class CartService {</span>
+
+    @Autowired
+    private ProductsService productSer;
+
+    @Autowired
+    private OrdersService orderSer;
+
+    @Autowired
+    private OrderDetailsService detailsSer;
+
+    // 1. Lấy giỏ hàng hiện tại (status = 'Cart')
+    public void addToCart(Users users, int productId, int quantity) {
+
+        // 1. Tìm giỏ hàng
+<span class="nc" id="L38">        Orders cart = orderSer.findCartByUser(users.getUserId());</span>
+
+<span class="nc" id="L40">        String productError = Validation.validateQuantityInRange(quantity, 1, 99);</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        if (productError != null) {</span>
+<span class="nc" id="L42">            throw new IllegalArgumentException(productError);</span>
+        }
+     
+        // 2. Nếu chưa có giỏ hàng → Tạo mới
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        if (cart == null) {</span>
+<span class="nc" id="L47">            cart = new Orders();</span>
+<span class="nc" id="L48">            cart.setUserId(users);</span>
+<span class="nc" id="L49">            cart.setOrderDate(new Date());</span>
+<span class="nc" id="L50">            cart.setStatus(&quot;Cart&quot;);</span>
+<span class="nc" id="L51">            cart.setTotalPrice(BigDecimal.ZERO);</span>
+<span class="nc" id="L52">            cart.setShippingAddress(&quot;&quot;);</span>
+<span class="nc" id="L53">            orderSer.create(cart);</span>
+        }
+        // 3. Lấy thông tin sản phẩm
+<span class="nc" id="L56">        Products products = productSer.findById(productId);</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">         if (products == null) {</span>
+<span class="nc" id="L58">            throw new IllegalArgumentException(&quot;Sản phẩm không tồn tại!&quot;);</span>
+        }
+        
+        // 3. Check sản phẩm còn bán không
+<span class="nc bnc" id="L62" title="All 4 branches missed.">        if (products.getStatus() == null || !products.getStatus()) {</span>
+<span class="nc" id="L63">            throw new IllegalArgumentException(&quot;Sản phẩm đã ngừng bán!&quot;);</span>
+        }
+        
+        // 4. Check stock
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        if ( products.getStockQuantity() &lt; quantity) {</span>
+<span class="nc" id="L68">            throw new IllegalArgumentException(</span>
+                &quot;Không đủ hàng trong kho! (Còn &quot; + 
+<span class="nc" id="L70">                (products.getStockQuantity()) + </span>
+                &quot; sản phẩm)&quot;
+            );
+        }
+
+        
+        // 4. Kiểm tra sản phẩm đã có trong giỏ chưa
+<span class="nc" id="L77">        OrderDetails existingItem = detailsSer.findByOrderAndProduct(cart.getOrderId(), productId);</span>
+
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (existingItem != null) {</span>
+            // Tăng số lượng          
+<span class="nc" id="L81">            existingItem.setQuantity(existingItem.getQuantity() + quantity);</span>
+<span class="nc" id="L82">            detailsSer.update(existingItem);</span>
+
+        } else {
+            // Thêm mới
+
+<span class="nc" id="L87">            OrderDetails newItem = new OrderDetails();</span>
+<span class="nc" id="L88">            newItem.setOrderId(cart);</span>
+<span class="nc" id="L89">            newItem.setProductId(products);</span>
+<span class="nc" id="L90">            newItem.setQuantity(quantity);</span>
+<span class="nc" id="L91">            newItem.setPrice(products.getPrice());</span>
+<span class="nc" id="L92">            detailsSer.create(newItem);</span>
+
+        }
+
+        // 5. Cập nhật tổng tiền      
+<span class="nc" id="L97">        updateCartTotal(cart.getOrderId());</span>
+<span class="nc" id="L98">    }</span>
+
+    private void updateCartTotal(int orderId) {
+<span class="nc" id="L101">        BigDecimal total = detailsSer.calculateCartTotal(orderId);</span>
+<span class="nc" id="L102">        Orders cart = orderSer.findById(orderId);</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        if (cart != null) {</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">            cart.setTotalPrice(total != null ? total : BigDecimal.ZERO);</span>
+<span class="nc" id="L105">            orderSer.update(cart);</span>
+        }
+<span class="nc" id="L107">    }</span>
+
+    public void increaseQuantity(int orderDetailId) {
+<span class="nc" id="L110">        OrderDetails detail = detailsSer.findById(orderDetailId);</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        if (detail != null) {</span>
+<span class="nc" id="L112">            Products product = detail.getProductId();</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">            if(detail.getQuantity() + 1 &gt; product.getStockQuantity()){</span>
+<span class="nc" id="L114">                throw new IllegalArgumentException(&quot;Không đủ hàng&quot;);</span>
+            }
+<span class="nc" id="L116">            detail.setQuantity(detail.getQuantity() + 1);</span>
+<span class="nc" id="L117">            detailsSer.update(detail);</span>
+<span class="nc" id="L118">            updateCartTotal(detail.getOrderId().getOrderId());</span>
+        }
+<span class="nc" id="L120">    }</span>
+
+    public void decreaseQuantity(int orderDetailId) {
+<span class="nc" id="L123">        OrderDetails detail = detailsSer.findById(orderDetailId);        </span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">        if (detail != null) {</span>
+<span class="nc" id="L125">            int newQuantity = detail.getQuantity() - 1;</span>
+<span class="nc bnc" id="L126" title="All 2 branches missed.">            if (newQuantity &lt;= 0) {</span>
+<span class="nc" id="L127">                detailsSer.delete(orderDetailId);</span>
+            } else {
+<span class="nc" id="L129">                detail.setQuantity(newQuantity);</span>
+<span class="nc" id="L130">                detailsSer.update(detail);</span>
+            }
+<span class="nc" id="L132">            updateCartTotal(detail.getOrderId().getOrderId());</span>
+        }
+<span class="nc" id="L134">    }</span>
+    // cập nhật số lượng trực tiếp
+
+    public void updateQuantity(int orderDetailId, int quantity) {
+<span class="nc" id="L138">        OrderDetails detail = detailsSer.findById(orderDetailId);</span>
+<span class="nc bnc" id="L139" title="All 2 branches missed.">        if (detail != null) {</span>
+<span class="nc bnc" id="L140" title="All 2 branches missed.">            if (quantity &lt;= 0) {</span>
+<span class="nc" id="L141">                detailsSer.delete(orderDetailId);</span>
+            } else {
+<span class="nc" id="L143">                detail.setQuantity(quantity);</span>
+<span class="nc" id="L144">                detailsSer.update(detail);</span>
+            }
+<span class="nc" id="L146">            updateCartTotal(detail.getOrderId().getOrderId());</span>
+        }
+<span class="nc" id="L148">    }</span>
+    // xóa sp khỏi giỏ
+
+    public void removeFromCart(int orderDetailId) {
+<span class="nc" id="L152">        OrderDetails detail = detailsSer.findById(orderDetailId);</span>
+<span class="nc bnc" id="L153" title="All 2 branches missed.">        if (detail != null) {</span>
+<span class="nc" id="L154">            int orderId = detail.getOrderId().getOrderId();</span>
+<span class="nc" id="L155">            detailsSer.delete(orderDetailId);</span>
+<span class="nc" id="L156">            updateCartTotal(orderId);</span>
+        }
+<span class="nc" id="L158">    }</span>
+    // xóa toàn bộ sp
+
+    public void clearCart(int userId) {
+<span class="nc" id="L162">        Orders cart = orderSer.findCartByUser(userId);</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">        if (cart != null) {</span>
+<span class="nc" id="L164">            detailsSer.deleteByOrder(cart.getOrderId());</span>
+<span class="nc" id="L165">            cart.setTotalPrice(BigDecimal.ZERO);</span>
+<span class="nc" id="L166">            orderSer.update(cart);</span>
+        }
+<span class="nc" id="L168">    }</span>
+    // lấy sp trg giỏ
+
+    public List&lt;OrderDetails&gt; getCartItem(int userId) {
+<span class="nc" id="L172">        Orders cart = orderSer.findCartByUser(userId);</span>
+<span class="nc bnc" id="L173" title="All 2 branches missed.">        if (cart != null) {</span>
+<span class="nc" id="L174">            return detailsSer.findByOrder(cart.getOrderId());</span>
+        }
+<span class="nc" id="L176">        return List.of();</span>
+    }
+    // lấy tổng tiền
+
+    public BigDecimal getCartTotal(int userId) {
+<span class="nc" id="L181">        Orders cart = orderSer.findCartByUser(userId);</span>
+<span class="nc bnc" id="L182" title="All 2 branches missed.">        if (cart != null) {</span>
+<span class="nc" id="L183">            return cart.getTotalPrice();</span>
+        }
+<span class="nc" id="L185">        return BigDecimal.ZERO;</span>
+    }
+    //Cart =&gt; order
+
+    public void checkOut(int userId, String shippingAddress, String paymentMethod) {
+<span class="nc" id="L190">        Orders cart = orderSer.findCartByUser(userId);</span>
+<span class="nc bnc" id="L191" title="All 4 branches missed.">        if(cart == null &amp;&amp; cart.getTotalPrice().compareTo(BigDecimal.ZERO) &lt; 0){</span>
+<span class="nc" id="L192">            throw new IllegalArgumentException(&quot;Giỏ hàng trống&quot;);</span>
+        }
+        
+<span class="nc" id="L195">        List&lt;OrderDetails&gt; cartItem = detailsSer.findByOrder(cart.getOrderId());</span>
+<span class="nc bnc" id="L196" title="All 2 branches missed.">        for (OrderDetails item : cartItem) {</span>
+<span class="nc" id="L197">            Products product = item.getProductId();</span>
+<span class="nc" id="L198">            int newStock = product.getStockQuantity() - item.getQuantity();</span>
+            
+<span class="nc bnc" id="L200" title="All 2 branches missed.">            if (newStock &lt; 0) {</span>
+<span class="nc" id="L201">            throw new IllegalArgumentException(</span>
+<span class="nc" id="L202">                &quot;Sản phẩm &quot; + product.getProductName() + </span>
+<span class="nc" id="L203">                &quot; không đủ hàng! (Còn &quot; + product.getStockQuantity() + &quot;)&quot;</span>
+            );
+        }
+<span class="nc" id="L206">            product.setStockQuantity(newStock);</span>
+<span class="nc" id="L207">            productSer.update(product);</span>
+<span class="nc" id="L208">        }</span>
+        
+         
+<span class="nc" id="L211">            cart.setOrderDate(new Date());</span>
+<span class="nc" id="L212">            cart.setShippingAddress(shippingAddress);</span>
+<span class="nc" id="L213">            cart.setPaymentMethod(paymentMethod);</span>
+<span class="nc" id="L214">            cart.setStatus(&quot;Pending&quot;);</span>
+<span class="nc" id="L215">            orderSer.update(cart);</span>
+        
+<span class="nc" id="L217">    }</span>
+
+    public int getCartItemCount(int userId) {
+<span class="nc" id="L220">        Orders cart = orderSer.findCartByUser(userId);</span>
+<span class="nc bnc" id="L221" title="All 2 branches missed.">        if (cart != null) {</span>
+<span class="nc" id="L222">            Long count = detailsSer.sumQuantityByOrder(cart.getOrderId());</span>
+<span class="nc bnc" id="L223" title="All 2 branches missed.">            return count != null ? count.intValue() : 0;</span>
+        }
+<span class="nc" id="L225">        return 0;</span>
+    }
+
+    public int getCartItemTypes(int userId) {
+<span class="nc" id="L229">        Orders cart = orderSer.findCartByUser(userId);</span>
+<span class="nc bnc" id="L230" title="All 2 branches missed.">        if (cart != null) {</span>
+<span class="nc" id="L231">            Long count = detailsSer.countItemsByOrder(cart.getOrderId());</span>
+<span class="nc bnc" id="L232" title="All 2 branches missed.">            return count != null ? count.intValue() : 0;</span>
+        }
+<span class="nc" id="L234">        return 0;</span>
+    }
+
+    public Orders getCart(int userId) {
+<span class="nc" id="L238">        return orderSer.findCartByUser(userId);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

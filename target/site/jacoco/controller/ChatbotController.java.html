@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChatbotController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">controller</a> &gt; <span class="el_source">ChatbotController.java</span></div><h1>ChatbotController.java</h1><pre class="source lang-java linenums">package controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import service.ProductsService;
+import model.Products;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * Chatbot AI Controller - Tư vấn sản phẩm thông minh
+ */
+@RestController
+@RequestMapping(&quot;/api/chatbot&quot;)
+<span class="nc" id="L23">public class ChatbotController {</span>
+
+    @Autowired
+    private ProductsService productsService;
+
+    // ✅ API KEY GEMINI - Thay bằng key của bạn
+    private static final String GEMINI_API_KEY = &quot;AIzaSyCQ7iyEBjCViXKUaxFUBeDl8yaV5t1ReGE&quot;;
+
+    // Memory lưu lịch sử chat
+<span class="nc" id="L32">    private final Map&lt;String, List&lt;String&gt;&gt; conversationMemory = new HashMap&lt;&gt;();</span>
+
+    /**
+     * ============================= CHAT ENDPOINT POST /api/chatbot/chat
+     * =============================
+     */
+    @PostMapping(&quot;/chat&quot;)
+    public Map&lt;String, Object&gt; chat(@RequestBody Map&lt;String, String&gt; request) {
+
+<span class="nc" id="L41">        System.out.println(&quot;=== CHATBOT REQUEST ===&quot;);</span>
+
+<span class="nc" id="L43">        String userMessage = request.get(&quot;message&quot;);</span>
+<span class="nc" id="L44">        System.out.println(&quot;User message: &quot; + userMessage);</span>
+
+<span class="nc bnc" id="L46" title="All 4 branches missed.">        if (userMessage == null || userMessage.trim().isEmpty()) {</span>
+<span class="nc" id="L47">            return Map.of(</span>
+<span class="nc" id="L48">                    &quot;success&quot;, false,</span>
+                    &quot;response&quot;, &quot;Vui lòng nhập câu hỏi!&quot;
+            );
+        }
+
+        try {
+            // 1. Lấy tất cả sản phẩm
+<span class="nc" id="L55">            List&lt;Products&gt; allProducts = productsService.findAll();</span>
+<span class="nc" id="L56">            System.out.println(&quot;Total products: &quot; + allProducts.size());</span>
+
+            // 2. Lọc sản phẩm theo nhu cầu
+<span class="nc" id="L59">            List&lt;Products&gt; filteredProducts = filterProducts(allProducts, userMessage);</span>
+<span class="nc" id="L60">            System.out.println(&quot;Filtered products: &quot; + filteredProducts.size());</span>
+
+            // 3. Build context từ sản phẩm
+<span class="nc" id="L63">            String context = buildContext(filteredProducts);</span>
+<span class="nc" id="L64">            System.out.println(&quot;Context built: &quot; + context.substring(0, Math.min(100, context.length())));</span>
+
+            // 4. Build conversation history
+<span class="nc" id="L67">            String history = buildConversationHistory(&quot;defaultUser&quot;);</span>
+
+            // 5. Build prompt
+<span class="nc" id="L70">            String prompt = buildPrompt(context, history, userMessage);</span>
+
+            // 6. Call Gemini AI
+<span class="nc" id="L73">            String aiResponse = callGemini(prompt);</span>
+<span class="nc" id="L74">            System.out.println(&quot;AI Response: &quot; + aiResponse.substring(0, Math.min(100, aiResponse.length())));</span>
+
+            // 7. Save to memory
+<span class="nc" id="L77">            saveToMemory(&quot;defaultUser&quot;, userMessage, aiResponse);</span>
+
+<span class="nc" id="L79">            System.out.println(&quot;=== SUCCESS ===&quot;);</span>
+
+<span class="nc" id="L81">            return Map.of(</span>
+<span class="nc" id="L82">                    &quot;success&quot;, true,</span>
+                    &quot;response&quot;, aiResponse
+            );
+
+<span class="nc" id="L86">        } catch (Exception e) {</span>
+<span class="nc" id="L87">            e.printStackTrace();</span>
+<span class="nc" id="L88">            System.out.println(&quot;=== ERROR: &quot; + e.getMessage() + &quot; ===&quot;);</span>
+
+<span class="nc" id="L90">            return Map.of(</span>
+<span class="nc" id="L91">                    &quot;success&quot;, false,</span>
+                    &quot;response&quot;, &quot;⚠️ Xin lỗi, hệ thống AI đang gặp lỗi. Vui lòng thử lại sau!&quot;
+            );
+        }
+    }
+
+    /**
+     * ============================= LỌC SẢN PHẨM THEO KEYWORD
+     * =============================
+     */
+    private List&lt;Products&gt; filterProducts(List&lt;Products&gt; products, String userMessage) {
+
+<span class="nc" id="L103">        String msg = userMessage.toLowerCase();</span>
+
+        // ✅ PHÂN TÍCH NGÂN SÁCH
+<span class="nc" id="L106">        int minPrice = 0;</span>
+<span class="nc" id="L107">        int maxPrice = Integer.MAX_VALUE;</span>
+
+<span class="nc bnc" id="L109" title="All 4 branches missed.">        if (msg.contains(&quot;dưới 200k&quot;) || msg.contains(&quot;dưới 200&quot;)) {</span>
+<span class="nc" id="L110">            maxPrice = 200000;</span>
+<span class="nc bnc" id="L111" title="All 4 branches missed.">        } else if (msg.contains(&quot;200k - 400k&quot;) || msg.contains(&quot;200-400&quot;)) {</span>
+<span class="nc" id="L112">            minPrice = 200000;</span>
+<span class="nc" id="L113">            maxPrice = 400000;</span>
+<span class="nc bnc" id="L114" title="All 4 branches missed.">        } else if (msg.contains(&quot;400k - 700k&quot;) || msg.contains(&quot;400-700&quot;)) {</span>
+<span class="nc" id="L115">            minPrice = 400000;</span>
+<span class="nc" id="L116">            maxPrice = 700000;</span>
+<span class="nc bnc" id="L117" title="All 4 branches missed.">        } else if (msg.contains(&quot;trên 700k&quot;) || msg.contains(&quot;trên 700&quot;)) {</span>
+<span class="nc" id="L118">            minPrice = 700000;</span>
+        }
+
+<span class="nc" id="L121">        final int finalMinPrice = minPrice;</span>
+<span class="nc" id="L122">        final int finalMaxPrice = maxPrice;</span>
+
+        // Lọc theo giá TRƯỚC
+<span class="nc" id="L125">        List&lt;Products&gt; priceFiltered = products.stream()</span>
+<span class="nc" id="L126">                .filter(p -&gt; {</span>
+<span class="nc" id="L127">                    double price = p.getPrice().doubleValue();</span>
+<span class="nc bnc" id="L128" title="All 4 branches missed.">                    return price &gt;= finalMinPrice &amp;&amp; price &lt;= finalMaxPrice;</span>
+                })
+<span class="nc" id="L130">                .collect(Collectors.toList());</span>
+
+        // Nếu lọc giá không ra gì → dùng toàn bộ
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        List&lt;Products&gt; workingList = priceFiltered.isEmpty() ? products : priceFiltered;</span>
+
+        // ✅ KEYWORD MATCHING
+<span class="nc" id="L136">        Map&lt;String, String[]&gt; keywordMap = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L137">        keywordMap.put(&quot;sinh nhật&quot;, new String[]{&quot;sinh nhật&quot;, &quot;birthday&quot;, &quot;kem&quot;});</span>
+<span class="nc" id="L138">        keywordMap.put(&quot;socola&quot;, new String[]{&quot;socola&quot;, &quot;chocolate&quot;, &quot;sô cô la&quot;});</span>
+<span class="nc" id="L139">        keywordMap.put(&quot;trái cây&quot;, new String[]{&quot;trái cây&quot;, &quot;fruit&quot;, &quot;dâu&quot;, &quot;xoài&quot;});</span>
+<span class="nc" id="L140">        keywordMap.put(&quot;kem&quot;, new String[]{&quot;kem&quot;, &quot;cream&quot;});</span>
+<span class="nc" id="L141">        keywordMap.put(&quot;phô mai&quot;, new String[]{&quot;phô mai&quot;, &quot;cheese&quot;});</span>
+<span class="nc" id="L142">        keywordMap.put(&quot;bông lan&quot;, new String[]{&quot;bông lan&quot;, &quot;sponge&quot;});</span>
+
+<span class="nc" id="L144">        List&lt;Products&gt; result = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L146" title="All 2 branches missed.">        for (Products p : workingList) {</span>
+<span class="nc" id="L147">            String productName = p.getProductName().toLowerCase();</span>
+<span class="nc" id="L148">            String categoryName = p.getCategoryId().getCategoryName().toLowerCase();</span>
+
+            // Check keyword match
+<span class="nc bnc" id="L151" title="All 2 branches missed.">            for (Map.Entry&lt;String, String[]&gt; entry : keywordMap.entrySet()) {</span>
+<span class="nc" id="L152">                String[] keywords = entry.getValue();</span>
+
+<span class="nc bnc" id="L154" title="All 2 branches missed.">                for (String keyword : keywords) {</span>
+<span class="nc bnc" id="L155" title="All 2 branches missed.">                    if (msg.contains(keyword)</span>
+<span class="nc bnc" id="L156" title="All 4 branches missed.">                            &amp;&amp; (productName.contains(keyword) || categoryName.contains(keyword))) {</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">                        if (!result.contains(p)) {</span>
+<span class="nc" id="L158">                            result.add(p);</span>
+                        }
+                    }
+                }
+<span class="nc" id="L162">            }</span>
+<span class="nc" id="L163">        }</span>
+
+        // Nếu không match keyword → trả về top 6 từ workingList
+<span class="nc bnc" id="L166" title="All 2 branches missed.">        if (result.isEmpty()) {</span>
+<span class="nc" id="L167">            return workingList.stream()</span>
+<span class="nc" id="L168">                    .limit(6)</span>
+<span class="nc" id="L169">                    .collect(Collectors.toList());</span>
+        }
+
+        // Giới hạn tối đa 6 sản phẩm
+<span class="nc" id="L173">        return result.stream()</span>
+<span class="nc" id="L174">                .limit(6)</span>
+<span class="nc" id="L175">                .collect(Collectors.toList());</span>
+    }
+
+    /**
+     * ============================= BUILD CONTEXT =============================
+     */
+    private String buildContext(List&lt;Products&gt; products) {
+
+<span class="nc" id="L183">        StringBuilder sb = new StringBuilder();</span>
+
+<span class="nc bnc" id="L185" title="All 2 branches missed.">        for (Products p : products) {</span>
+<span class="nc" id="L186">            sb.append(&quot;- Tên: &quot;)</span>
+<span class="nc" id="L187">                    .append(p.getProductName())</span>
+<span class="nc" id="L188">                    .append(&quot; | Loại: &quot;)</span>
+<span class="nc" id="L189">                    .append(p.getCategoryId().getCategoryName())</span>
+<span class="nc" id="L190">                    .append(&quot; | Giá: &quot;)</span>
+<span class="nc" id="L191">                    .append(String.format(&quot;%,.0f&quot;, p.getPrice()))</span>
+<span class="nc" id="L192">                    .append(&quot;đ\n&quot;);</span>
+<span class="nc" id="L193">        }</span>
+
+<span class="nc" id="L195">        return sb.toString();</span>
+    }
+
+    /**
+     * ============================= BUILD PROMPT =============================
+     */
+    private String buildPrompt(String context, String history, String userMessage) {
+<span class="nc" id="L202">        return &quot;Bạn là chuyên gia tư vấn bánh của Sweet Bakery.\n\n&quot;</span>
+                + &quot;## NHIỆM VỤ\n&quot;
+                + &quot;Dựa trên nhu cầu khách hàng, gợi ý 2-3 sản phẩm PHÙ HỢP NHẤT.\n\n&quot;
+                + &quot;## QUY TẮC QUAN TRỌNG\n&quot;
+                + &quot;1. CHỈ gợi ý sản phẩm có trong danh sách bên dưới\n&quot;
+                + &quot;2. KHÔNG tự bịa tên sản phẩm mới\n&quot;
+                + &quot;3. Ưu tiên lọc: Ngân sách → Vị → Dịp\n&quot;
+                + &quot;4. Mỗi sản phẩm: Tên + Giá + Lý do phù hợp (1-2 câu)\n&quot;
+                + &quot;5. Kết thúc bằng câu hỏi để tư vấn sâu hơn\n&quot;
+                + &quot;6. Trả lời ĐẦY ĐỦ, không bị cắt giữa chừng\n&quot;
+                + &quot;7. Dùng emoji: 🎂🍰💰✨\n&quot;
+                + &quot;8. Ngắn gọn, thân thiện, chuyên nghiệp\n\n&quot;
+                + &quot;## LỊCH SỬ HỘI THOẠI\n&quot;
+<span class="nc bnc" id="L215" title="All 2 branches missed.">                + (history.isEmpty() ? &quot;(chưa có)&quot; : history) + &quot;\n\n&quot;</span>
+                + &quot;## DANH SÁCH SẢN PHẨM CÓ SẴN\n&quot;
+                + context + &quot;\n\n&quot;
+                + &quot;## NHU CẦU KHÁCH HÀNG\n&quot;
+                + userMessage + &quot;\n\n&quot;
+                + &quot;Hãy tư vấn ngay (TỐI ĐA 150 từ):&quot;;
+    }
+
+    /**
+     * ============================= CALL GEMINI API
+     * =============================
+     */
+    private String callGemini(String fullPrompt) throws Exception {
+
+<span class="nc" id="L229">        JSONObject body = new JSONObject();</span>
+
+<span class="nc" id="L231">        JSONArray parts = new JSONArray();</span>
+<span class="nc" id="L232">        parts.put(new JSONObject().put(&quot;text&quot;, fullPrompt));</span>
+
+<span class="nc" id="L234">        JSONArray contents = new JSONArray();</span>
+<span class="nc" id="L235">        contents.put(new JSONObject().put(&quot;parts&quot;, parts));</span>
+
+<span class="nc" id="L237">        body.put(&quot;contents&quot;, contents);</span>
+
+        // ✅ Config để tránh bị cắt câu
+<span class="nc" id="L240">        body.put(&quot;generationConfig&quot;, new JSONObject()</span>
+<span class="nc" id="L241">                .put(&quot;temperature&quot;, 0.7)</span>
+<span class="nc" id="L242">                .put(&quot;maxOutputTokens&quot;, 2048)</span>
+<span class="nc" id="L243">                .put(&quot;topP&quot;, 0.9)</span>
+<span class="nc" id="L244">                .put(&quot;topK&quot;, 40)</span>
+        );
+
+<span class="nc" id="L247">        HttpClient client = HttpClient.newHttpClient();</span>
+
+<span class="nc" id="L249">        HttpRequest request = HttpRequest.newBuilder()</span>
+<span class="nc" id="L250">                .uri(URI.create(</span>
+                        &quot;https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=&quot; + GEMINI_API_KEY
+                ))
+<span class="nc" id="L253">                .header(&quot;Content-Type&quot;, &quot;application/json&quot;)</span>
+<span class="nc" id="L254">                .POST(HttpRequest.BodyPublishers.ofString(body.toString()))</span>
+<span class="nc" id="L255">                .build();</span>
+
+<span class="nc" id="L257">        HttpResponse&lt;String&gt; response = client.send(request, HttpResponse.BodyHandlers.ofString());</span>
+
+<span class="nc" id="L259">        System.out.println(&quot;Gemini status: &quot; + response.statusCode());</span>
+
+<span class="nc bnc" id="L261" title="All 2 branches missed.">        if (response.statusCode() != 200) {</span>
+<span class="nc" id="L262">            System.out.println(&quot;Gemini error: &quot; + response.body());</span>
+<span class="nc" id="L263">            throw new RuntimeException(&quot;Gemini API error: &quot; + response.body());</span>
+        }
+
+<span class="nc" id="L266">        JSONObject json = new JSONObject(response.body());</span>
+
+<span class="nc" id="L268">        JSONArray candidates = json.optJSONArray(&quot;candidates&quot;);</span>
+
+<span class="nc bnc" id="L270" title="All 4 branches missed.">        if (candidates == null || candidates.length() == 0) {</span>
+<span class="nc" id="L271">            return &quot;Xin lỗi, AI đang bận. Vui lòng thử lại sau! 😊&quot;;</span>
+        }
+
+<span class="nc" id="L274">        JSONObject candidate = candidates.getJSONObject(0);</span>
+
+        // Check finish reason
+<span class="nc" id="L277">        String finishReason = candidate.optString(&quot;finishReason&quot;, &quot;&quot;);</span>
+<span class="nc" id="L278">        System.out.println(&quot;Finish reason: &quot; + finishReason);</span>
+
+        // Check content
+<span class="nc bnc" id="L281" title="All 2 branches missed.">        if (!candidate.has(&quot;content&quot;)) {</span>
+<span class="nc" id="L282">            return &quot;Xin lỗi, AI không thể trả lời câu này. Bạn thử hỏi cách khác nhé! 😊&quot;;</span>
+        }
+
+<span class="nc" id="L285">        JSONArray partsArray = candidate</span>
+<span class="nc" id="L286">                .getJSONObject(&quot;content&quot;)</span>
+<span class="nc" id="L287">                .getJSONArray(&quot;parts&quot;);</span>
+
+<span class="nc" id="L289">        StringBuilder result = new StringBuilder();</span>
+
+<span class="nc bnc" id="L291" title="All 2 branches missed.">        for (int i = 0; i &lt; partsArray.length(); i++) {</span>
+<span class="nc" id="L292">            JSONObject part = partsArray.getJSONObject(i);</span>
+<span class="nc bnc" id="L293" title="All 2 branches missed.">            if (part.has(&quot;text&quot;)) {</span>
+<span class="nc" id="L294">                result.append(part.getString(&quot;text&quot;));</span>
+            }
+        }
+
+<span class="nc" id="L298">        return result.toString().trim();</span>
+    }
+
+    /**
+     * ============================= CONVERSATION MEMORY
+     * =============================
+     */
+    private void saveToMemory(String userId, String userMessage, String botReply) {
+
+<span class="nc" id="L307">        conversationMemory.putIfAbsent(userId, new ArrayList&lt;&gt;());</span>
+<span class="nc" id="L308">        List&lt;String&gt; history = conversationMemory.get(userId);</span>
+
+<span class="nc" id="L310">        history.add(&quot;User: &quot; + userMessage);</span>
+<span class="nc" id="L311">        history.add(&quot;Bot: &quot; + botReply);</span>
+
+        // Giữ tối đa 10 lượt (20 messages)
+<span class="nc bnc" id="L314" title="All 2 branches missed.">        if (history.size() &gt; 20) {</span>
+<span class="nc" id="L315">            history.subList(0, history.size() - 20).clear();</span>
+        }
+<span class="nc" id="L317">    }</span>
+
+    private String buildConversationHistory(String userId) {
+
+<span class="nc" id="L321">        List&lt;String&gt; history = conversationMemory.get(userId);</span>
+
+<span class="nc bnc" id="L323" title="All 4 branches missed.">        if (history == null || history.isEmpty()) {</span>
+<span class="nc" id="L324">            return &quot;&quot;;</span>
+        }
+
+<span class="nc" id="L327">        return String.join(&quot;\n&quot;, history);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

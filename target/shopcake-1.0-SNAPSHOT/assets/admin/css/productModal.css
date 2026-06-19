@@ -1,0 +1,189 @@
+/* ===== PAGE TITLE ===== */
+.page-title { margin-bottom: 30px; }
+
+.page-title h1 {
+    margin: 0 0 8px 0; font-size: 32px; font-weight: 800;
+    background: linear-gradient(135deg, #0D1F3C 0%, #2E5FA3 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.page-title p { color: #4A6B8A; font-size: 15px; font-weight: 500; margin: 0; }
+
+/* ===== PRODUCT CARD (FORM CONTAINER) ===== */
+.product-card {
+    background: white; border-radius: 20px; padding: 40px 45px;
+    box-shadow: 0 15px 40px rgba(13,31,60,0.1), 0 0 0 1px rgba(46,95,163,0.08);
+    position: relative; animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.product-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #0D1F3C 0%, #2E5FA3 100%);
+    border-radius: 20px 20px 0 0;
+}
+
+/* ===== FORM GRID ===== */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; }
+.form-grid .full, .form-grid > div.full { grid-column: 1 / 3; }
+
+/* ===== FORM ELEMENTS ===== */
+.product-card label { display: block; font-weight: 700; margin-bottom: 10px; color: #0D1F3C; font-size: 14px; }
+
+.product-card input,
+.product-card select,
+.product-card textarea {
+    width: 100%; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid #DCE8F5; background: #F4F7FB;
+    font-size: 15px; color: #0D1F3C; outline: none;
+    transition: all 0.3s ease; font-family: inherit; box-sizing: border-box;
+}
+
+.product-card input::placeholder,
+.product-card textarea::placeholder { color: #8AAAC8; }
+
+.product-card input:focus,
+.product-card select:focus,
+.product-card textarea:focus {
+    border-color: #2E5FA3; background: white;
+    box-shadow: 0 0 0 3px rgba(46,95,163,0.1), 0 4px 12px rgba(46,95,163,0.1);
+    transform: translateY(-1px);
+}
+
+.product-card input:hover,
+.product-card select:hover,
+.product-card textarea:hover { border-color: #A8C4E0; background: white; }
+
+.product-card select {
+    cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232E5FA3' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px;
+}
+
+input[type="hidden"] { display: none; }
+
+/* ===== MODAL FOOTER ===== */
+.modal-footer {
+    margin-top: 35px; padding-top: 30px; border-top: 1px solid #DCE8F5;
+    display: flex; justify-content: flex-end; gap: 16px;
+}
+
+/* ===== BUTTONS ===== */
+.btn-cancel, .btn-submit {
+    padding: 14px 32px; border-radius: 12px; font-weight: 700;
+    font-size: 14px; cursor: pointer; transition: all 0.3s ease;
+    position: relative; overflow: hidden; text-decoration: none; display: inline-block;
+}
+
+.btn-cancel {
+    background: transparent; color: #2E5FA3; border: 1px solid #2E5FA3;
+}
+
+.btn-cancel::before {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    width: 0; height: 0; border-radius: 50%;
+    background: rgba(46,95,163,0.08);
+    transform: translate(-50%,-50%); transition: width 0.5s ease, height 0.5s ease;
+}
+
+.btn-cancel:hover::before { width: 250px; height: 250px; }
+
+.btn-cancel:hover {
+    border-color: #0D1F3C; color: #0D1F3C;
+    transform: translateY(-2px); box-shadow: 0 6px 16px rgba(13,31,60,0.15);
+    text-decoration: none;
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #0D1F3C 0%, #2E5FA3 100%);
+    color: white; border: none;
+    box-shadow: 0 6px 20px rgba(13,31,60,0.25), inset 0 -2px 0 rgba(0,0,0,0.1);
+}
+
+.btn-submit::before {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn-submit:hover::before { left: 100%; }
+
+.btn-submit:hover {
+    background: linear-gradient(135deg, #1B3A6B 0%, #4A7EC0 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(13,31,60,0.35), inset 0 -2px 0 rgba(0,0,0,0.1);
+}
+
+.btn-cancel:active, .btn-submit:active { transform: translateY(0); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) { .form-grid { grid-template-columns: 1fr; } .form-grid .full, .form-grid > div.full { grid-column: 1; } }
+@media (max-width: 768px) { .page-title h1 { font-size: 26px; } .product-card { padding: 30px 24px; } .modal-footer { flex-direction: column; } .btn-cancel, .btn-submit { width: 100%; text-align: center; } }
+@media (max-width: 480px) { .product-card { padding: 24px 20px; } .page-title h1 { font-size: 22px; } }
+
+/* ===== PAGE BACKGROUND (giống dashboard) ===== */
+.page-bg {
+    min-height: calc(100vh - 70px);
+    padding: 30px;
+    margin: -30px;
+    background-image:
+        linear-gradient(135deg,
+            rgba(13,31,60,0.65) 0%,
+            rgba(27,58,107,0.50) 40%,
+            rgba(13,31,60,0.65) 100%),
+        url('https://res.cloudinary.com/dhwtycrov/image/upload/v1771560140/gjhrh3ciazodajli7wxe.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.page-bg .product-card {
+    backdrop-filter: blur(4px);
+    background: rgba(255,255,255,0.94) !important;
+}
+
+.page-bg .page-title h1 {
+    background: none !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    text-shadow: 0 2px 8px rgba(13,31,60,0.4);
+}
+
+.page-bg .page-title p {
+    color: rgba(168,196,224,0.85) !important;
+}
+
+.toast-message {
+    position: fixed; top: 100px; right: 20px;
+    background: white; padding: 14px 22px; border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(13,31,60,0.12);
+    display: flex; align-items: center; gap: 12px;
+    z-index: 9999; animation: slideInRight 0.4s ease-out;
+}
+
+.toast-message.success { border-left: 4px solid #2E7D5A; }
+.toast-message.success i { color: #2E7D5A; font-size: 19px; }
+.toast-message.error   { border-left: 4px solid #B83232; }
+.toast-message.error i { color: #B83232; font-size: 19px; }
+
+@keyframes slideInRight {
+    from { 
+        transform: translateX(400px); 
+        opacity: 0; 
+    }
+    to { 
+        transform: translateX(0); 
+        opacity: 1; 
+    }
+}
+
+@keyframes slideOut {
+    to { 
+        opacity: 0; 
+        transform: translateX(400px); 
+    }
+}

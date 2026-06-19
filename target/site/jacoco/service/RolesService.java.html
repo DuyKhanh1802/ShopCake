@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RolesService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">service</a> &gt; <span class="el_source">RolesService.java</span></div><h1>RolesService.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package service;
+
+import repository.RolesRepository;
+import java.util.List;
+import model.Roles;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+/**
+ *
+ * @author admin
+ */
+@Service
+<span class="nc" id="L18">public class RolesService {</span>
+    @Autowired
+    private RolesRepository role;
+    
+    public void create(Roles roles){
+<span class="nc" id="L23">        Roles existingRole = role.findByRole(roles.getRoleName());</span>
+<span class="nc bnc" id="L24" title="All 2 branches missed.">        if(existingRole != null){</span>
+<span class="nc" id="L25">            throw new IllegalArgumentException(&quot;Tên vai trò bị trùng&quot;);</span>
+        }
+<span class="nc" id="L27">        role.create(roles);</span>
+<span class="nc" id="L28">    }</span>
+    
+    public void update(Roles roles){
+<span class="nc" id="L31">        Roles existingRole = role.findByRole(roles.getRoleName());</span>
+<span class="nc bnc" id="L32" title="All 4 branches missed.">        if(existingRole != null &amp;&amp; !existingRole.getRoleId().equals(roles.getRoleName())){</span>
+<span class="nc" id="L33">            throw new IllegalArgumentException(&quot;Tên vai trò bị trùng&quot;);</span>
+        }
+<span class="nc" id="L35">        role.update(roles);</span>
+<span class="nc" id="L36">    }</span>
+    
+    public void delete(int id){
+<span class="nc" id="L39">        Roles roles = role.findById(id);</span>
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        if (role == null) {</span>
+<span class="nc" id="L41">            throw new IllegalArgumentException(&quot;Không tìm thấy vai trò!&quot;);</span>
+        }
+<span class="nc" id="L43">        role.delete(id);</span>
+<span class="nc" id="L44">    }</span>
+    
+    public Roles findById(int id){
+<span class="nc" id="L47">        return role.findById(id);</span>
+    }
+    
+    public List&lt;Roles&gt; findAll(){
+<span class="nc" id="L51">        return role.findAll();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

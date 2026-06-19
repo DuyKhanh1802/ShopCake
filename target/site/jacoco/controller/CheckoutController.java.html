@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CheckoutController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">controller</a> &gt; <span class="el_source">CheckoutController.java</span></div><h1>CheckoutController.java</h1><pre class="source lang-java linenums">package controller;
+
+import jakarta.servlet.http.HttpSession;
+import java.math.BigDecimal;
+import java.util.List;
+import model.OrderDetails;
+import model.Orders;
+import model.Users;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import service.CartService;
+import constant.*;
+
+@Controller
+@RequestMapping(&quot;/checkout&quot;)
+<span class="nc" id="L22">public class CheckoutController {</span>
+
+    @Autowired
+    private CartService cartService;
+
+    @GetMapping
+    public String showCheckout(HttpSession session, Model model) {
+<span class="nc" id="L29">        Users user = (Users) session.getAttribute(SessionConstants.USER);</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L31">            return &quot;redirect:&quot; + UrlConstants.LOGIN;</span>
+        }
+
+<span class="nc" id="L34">        List&lt;OrderDetails&gt; cartItems = cartService.getCartItem(user.getUserId());</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">        if (cartItems.isEmpty()) {</span>
+<span class="nc" id="L36">            return &quot;redirect:&quot; + UrlConstants.CART;</span>
+        }
+
+        // Calculate subtotal
+<span class="nc" id="L40">        BigDecimal subTotal = cartItems.stream()</span>
+<span class="nc" id="L41">                .map(item -&gt; item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())))</span>
+<span class="nc" id="L42">                .reduce(BigDecimal.ZERO, BigDecimal::add);</span>
+
+        // ✅ FIX: Shipping fee logic
+<span class="nc bnc" id="L45" title="All 2 branches missed.">        BigDecimal shippingFee = subTotal.compareTo(BigDecimal.valueOf(200000)) &gt;= 0</span>
+<span class="nc" id="L46">                ? BigDecimal.ZERO </span>
+<span class="nc" id="L47">                : BigDecimal.valueOf(30000);</span>
+
+<span class="nc" id="L49">        BigDecimal total = subTotal.add(shippingFee);</span>
+
+<span class="nc" id="L51">        model.addAttribute(&quot;user&quot;, user);</span>
+<span class="nc" id="L52">        model.addAttribute(&quot;cartItems&quot;, cartItems);</span>
+<span class="nc" id="L53">        model.addAttribute(&quot;subTotal&quot;, subTotal);</span>
+<span class="nc" id="L54">        model.addAttribute(&quot;shippingFee&quot;, shippingFee);</span>
+<span class="nc" id="L55">        model.addAttribute(&quot;total&quot;, total);</span>
+<span class="nc" id="L56">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.CHECKOUT);</span>
+<span class="nc" id="L57">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.CHECKOUT_PAGE);</span>
+<span class="nc" id="L58">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.CHECKOUT);</span>
+
+<span class="nc" id="L60">        return ViewPathConstants.USER_LAYOUT;</span>
+    }
+
+    @PostMapping
+    public String processCheckout(
+            HttpSession session,
+            RedirectAttributes ra,
+            @RequestParam(&quot;fullName&quot;) String fullName,
+            @RequestParam(&quot;address&quot;) String address,
+            @RequestParam(&quot;phone&quot;) String phone,
+            @RequestParam(&quot;city&quot;) String city,
+            @RequestParam(value = &quot;note&quot;, required = false) String note,
+            @RequestParam(&quot;paymentMethod&quot;) String paymentMethod
+    ) {
+<span class="nc" id="L74">        Users user = (Users) session.getAttribute(SessionConstants.USER);</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L76">            return &quot;redirect:&quot; + UrlConstants.LOGIN;</span>
+        }
+
+        try {
+           // Tạo địa chỉ đầy đủ
+<span class="nc" id="L81">            String fullAddress = address + &quot;, &quot; + city;</span>
+<span class="nc bnc" id="L82" title="All 4 branches missed.">            if (note != null &amp;&amp; !note.trim().isEmpty()) {</span>
+<span class="nc" id="L83">                fullAddress += &quot; (Ghi chú: &quot; + note + &quot;)&quot;;</span>
+            }
+            
+            // Lấy orderId trước khi checkout (cart → order)
+<span class="nc" id="L87">            Orders cart = cartService.getCart(user.getUserId());</span>
+<span class="nc" id="L88">            int orderId = cart.getOrderId();</span>
+            
+            // Checkout (chuyển Cart → Pending)
+<span class="nc" id="L91">            cartService.checkOut(user.getUserId(), fullAddress, paymentMethod);</span>
+                
+<span class="nc bnc" id="L93" title="All 2 branches missed.">                if (&quot;Banking&quot;.equals(paymentMethod)) {</span>
+<span class="nc" id="L94">                    return &quot;redirect:/payment/qr?orderId=&quot; + orderId;</span>
+                } else {
+                    // COD
+<span class="nc" id="L97">                    return &quot;redirect:&quot; + UrlConstants.ORDER_SUCCESS + orderId;</span>
+                }
+            
+<span class="nc" id="L100">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L101">            ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Có lỗi xảy ra: &quot; + e.getMessage());</span>
+<span class="nc" id="L102">            ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L103">            return &quot;redirect:&quot; + UrlConstants.CHECKOUT;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

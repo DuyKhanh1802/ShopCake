@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminProductController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">controller</a> &gt; <span class="el_source">AdminProductController.java</span></div><h1>AdminProductController.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package controller;
+
+import java.util.List;
+import model.Categories;
+import model.Products;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import service.CategoriesService;
+import service.ProductsService;
+import constant.*;
+import jakarta.validation.Valid;
+import java.math.BigDecimal;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping(&quot;/admin&quot;)
+<span class="nc" id="L29">public class AdminProductController {</span>
+
+    @Autowired
+    private ProductsService productsService;
+
+    @Autowired
+    private CategoriesService categoryService;
+
+    @ModelAttribute(&quot;categories&quot;)
+    public List&lt;?&gt; loadCategories() {
+<span class="nc" id="L39">        return categoryService.findAll();</span>
+    }
+
+    @GetMapping(&quot;/productAd&quot;)
+    public String list(Model model,
+            @RequestParam(value = &quot;search&quot;, required = false) String search,
+            @RequestParam(value = &quot;price&quot;) int price
+    ) {
+
+<span class="nc" id="L48">        List&lt;Products&gt; products = productsService.findAll();</span>
+<span class="nc bnc" id="L49" title="All 4 branches missed.">        if (search != null &amp;&amp; !search.isEmpty()) {</span>
+<span class="nc" id="L50">            String searchLower = search.toLowerCase();</span>
+<span class="nc" id="L51">            products = products.stream()</span>
+<span class="nc bnc" id="L52" title="All 4 branches missed.">                    .filter(o -&gt; (o.getProductName() != null &amp;&amp; o.getProductName().toLowerCase().contains(searchLower))</span>
+<span class="nc bnc" id="L53" title="All 4 branches missed.">                    || (o.getCategoryId().getCategoryName() != null &amp;&amp; o.getCategoryId().getCategoryName().contains(searchLower))</span>
+<span class="nc" id="L54">                    ).toList();</span>
+        }
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (price &gt; 0) {</span>
+<span class="nc" id="L57">            products = products.stream()</span>
+<span class="nc" id="L58">                    .filter(o -&gt; (o.getPrice().equals(price))</span>
+<span class="nc" id="L59">                    ).toList();</span>
+        }
+<span class="nc" id="L61">        model.addAttribute(&quot;searchKeyword&quot;, search);</span>
+<span class="nc" id="L62">        model.addAttribute(&quot;price&quot;,price);</span>
+<span class="nc" id="L63">        model.addAttribute(&quot;products&quot;, products);</span>
+<span class="nc" id="L64">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.PRODUCT_ADMIN);</span>
+<span class="nc" id="L65">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.PRODUCT_ADMIN_PAGE);</span>
+<span class="nc" id="L66">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.PRODUCT_ADMIN);</span>
+<span class="nc" id="L67">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+
+    @GetMapping(&quot;/productAd/add&quot;)
+    public String addProduct(Model model) {
+<span class="nc" id="L72">        model.addAttribute(&quot;product&quot;, new Products());</span>
+<span class="nc" id="L73">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ADD_PRODUCT);</span>
+<span class="nc" id="L74">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.ADD_PRODUCT_PAGE);</span>
+<span class="nc" id="L75">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.PRODUCT_MODAL);</span>
+<span class="nc" id="L76">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+
+    @PostMapping(&quot;/productAd/add&quot;)
+    public String saveProduct(@Valid @ModelAttribute Products products,
+            BindingResult result,
+            RedirectAttributes ra,
+            Model model) {
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        if (result.hasErrors()) {</span>
+<span class="nc" id="L85">            String error = result.getAllErrors().get(0).getDefaultMessage();</span>
+<span class="nc" id="L86">            model.addAttribute(MessageConstants.MESSAGE, error);</span>
+<span class="nc" id="L87">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L88">            model.addAttribute(&quot;products&quot;, products);</span>
+
+<span class="nc" id="L90">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ADD_PRODUCT);</span>
+<span class="nc" id="L91">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.ADD_PRODUCT_PAGE);</span>
+<span class="nc" id="L92">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.PRODUCT_MODAL);</span>
+<span class="nc" id="L93">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+
+        }
+        try {
+<span class="nc" id="L97">            Integer catId = products.getCategoryId().getCategoryId();</span>
+<span class="nc" id="L98">            Categories cat = categoryService.findById(catId);</span>
+
+<span class="nc" id="L100">            products.setCategoryId(cat);</span>
+<span class="nc" id="L101">            products.setStatus(true);</span>
+
+<span class="nc" id="L103">            productsService.create(products);</span>
+<span class="nc" id="L104">            ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Thêm thành công&quot;);</span>
+<span class="nc" id="L105">            ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L106">            return &quot;redirect:&quot; + UrlConstants.ADMIN_PRODUCT;</span>
+<span class="nc" id="L107">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L108">            model.addAttribute(MessageConstants.MESSAGE, e.getMessage());</span>
+<span class="nc" id="L109">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L110">            model.addAttribute(&quot;products&quot;, products);</span>
+
+<span class="nc" id="L112">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ADD_PRODUCT);</span>
+<span class="nc" id="L113">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.ADD_PRODUCT_PAGE);</span>
+<span class="nc" id="L114">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.PRODUCT_MODAL);</span>
+<span class="nc" id="L115">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+    }
+
+    @GetMapping(&quot;/productAd/edit/{id}&quot;)
+    public String editProduct(@PathVariable(&quot;id&quot;) int id, Model model) {
+<span class="nc" id="L121">        model.addAttribute(&quot;products&quot;, productsService.findById(id));</span>
+<span class="nc" id="L122">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.EDIT_PRODUCT);</span>
+<span class="nc" id="L123">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.EDIT_PRODUCT_PAGE);</span>
+<span class="nc" id="L124">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.PRODUCT_MODAL);</span>
+
+<span class="nc" id="L126">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+
+    @PostMapping(&quot;/productAd/edit&quot;)
+    public String updateProduct(@Valid @ModelAttribute Products products,
+            BindingResult result,
+            Model model,
+            RedirectAttributes ra) {
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        if (result.hasErrors()) {</span>
+<span class="nc" id="L135">            String error = result.getAllErrors().get(0).getDefaultMessage();</span>
+<span class="nc" id="L136">            model.addAttribute(MessageConstants.MESSAGE, error);</span>
+<span class="nc" id="L137">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L138">            model.addAttribute(&quot;products&quot;, products);</span>
+
+<span class="nc" id="L140">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.EDIT_PRODUCT);</span>
+<span class="nc" id="L141">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.EDIT_PRODUCT_PAGE);</span>
+<span class="nc" id="L142">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.PRODUCT_MODAL);</span>
+<span class="nc" id="L143">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+
+        }
+
+        try {
+<span class="nc" id="L148">            Integer catId = products.getCategoryId().getCategoryId();</span>
+<span class="nc" id="L149">            Categories cat = categoryService.findById(catId);</span>
+
+<span class="nc" id="L151">            products.setCategoryId(cat);</span>
+<span class="nc" id="L152">            products.setStatus(true);</span>
+<span class="nc" id="L153">            productsService.update(products);</span>
+
+<span class="nc" id="L155">            ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Thêm thành công&quot;);</span>
+<span class="nc" id="L156">            ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+
+<span class="nc" id="L158">            return &quot;redirect:&quot; + UrlConstants.ADMIN_PRODUCT;</span>
+<span class="nc" id="L159">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L160">            model.addAttribute(MessageConstants.MESSAGE, e.getMessage());</span>
+<span class="nc" id="L161">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L162">            model.addAttribute(&quot;products&quot;, products);</span>
+
+<span class="nc" id="L164">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.EDIT_PRODUCT);</span>
+<span class="nc" id="L165">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.EDIT_PRODUCT_PAGE);</span>
+<span class="nc" id="L166">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.PRODUCT_MODAL);</span>
+<span class="nc" id="L167">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+    }
+
+    @GetMapping(&quot;/productAd/delete/{id}&quot;)
+    public String deleteProduct(@PathVariable(&quot;id&quot;) int id,
+            RedirectAttributes ra) {
+<span class="nc" id="L174">        ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Xóa thành công&quot;);</span>
+<span class="nc" id="L175">        ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L176">        productsService.delete(id);</span>
+<span class="nc" id="L177">        return &quot;redirect:&quot; + UrlConstants.ADMIN_PRODUCT;</span>
+    }
+
+    /////////////////////////////
+    @GetMapping(&quot;/categories&quot;)
+    public String about(Model model) {
+
+<span class="nc" id="L184">        List&lt;Categories&gt; categories = categoryService.findAll();</span>
+<span class="nc" id="L185">        model.addAttribute(&quot;categories&quot;, categories);</span>
+<span class="nc" id="L186">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.CATEGORIES);</span>
+<span class="nc" id="L187">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.CATEGORIES_PAGE);</span>
+<span class="nc" id="L188">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.CATEGORIES);</span>
+<span class="nc" id="L189">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+
+    @GetMapping(&quot;/categories/add&quot;)
+    public String addCategory(Model model) {
+<span class="nc" id="L194">        model.addAttribute(&quot;category&quot;, new Categories());</span>
+<span class="nc" id="L195">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ADD_CATEGORIES);</span>
+<span class="nc" id="L196">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.ADD_CATEGORIES_PAGE);</span>
+<span class="nc" id="L197">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.CATEGORIES_MODAL);</span>
+<span class="nc" id="L198">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+    }
+
+    @PostMapping(&quot;/categories/add&quot;)
+    public String saveCategory(@Valid @ModelAttribute Categories categories,
+            BindingResult result,
+            RedirectAttributes ra,
+            Model model) {
+<span class="nc bnc" id="L206" title="All 2 branches missed.">        if (result.hasErrors()) {</span>
+<span class="nc" id="L207">            String error = result.getAllErrors().get(0).getDefaultMessage();</span>
+
+<span class="nc" id="L209">            model.addAttribute(MessageConstants.MESSAGE, error);</span>
+<span class="nc" id="L210">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L211">            model.addAttribute(&quot;category&quot;, categories);</span>
+
+<span class="nc" id="L213">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ADD_CATEGORIES);</span>
+<span class="nc" id="L214">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.ADD_CATEGORIES_PAGE);</span>
+<span class="nc" id="L215">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.CATEGORIES_MODAL);</span>
+<span class="nc" id="L216">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+        try {
+<span class="nc" id="L219">            categoryService.create(categories);</span>
+<span class="nc" id="L220">            ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Thêm thành công&quot;);</span>
+<span class="nc" id="L221">            ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L222">            return &quot;redirect:&quot; + UrlConstants.CATEGORIES_ADMIN;</span>
+<span class="nc" id="L223">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L224">            model.addAttribute(MessageConstants.MESSAGE, e.getMessage());</span>
+<span class="nc" id="L225">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L226">            model.addAttribute(&quot;category&quot;, categories);</span>
+
+<span class="nc" id="L228">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ADD_CATEGORIES);</span>
+<span class="nc" id="L229">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.ADD_CATEGORIES_PAGE);</span>
+<span class="nc" id="L230">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.CATEGORIES_MODAL);</span>
+<span class="nc" id="L231">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+
+    }
+
+    @GetMapping(&quot;/categories/edit/{id}&quot;)
+    public String editCategory(@PathVariable(&quot;id&quot;) int id, Model model) {
+<span class="nc" id="L238">        model.addAttribute(&quot;category&quot;, categoryService.findById(id));</span>
+<span class="nc" id="L239">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.EDIT_CATEGORIES);</span>
+<span class="nc" id="L240">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.EDIT_CATEGORIES_PAGE);</span>
+<span class="nc" id="L241">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.CATEGORIES_MODAL);</span>
+<span class="nc" id="L242">        return ViewPathConstants.ADMIN_LAYOUT;</span>
+
+    }
+
+    @PostMapping(&quot;/categories/edit&quot;)
+    public String updateCategory(@Valid @ModelAttribute Categories categories,
+            BindingResult result,
+            RedirectAttributes ra,
+            Model model) {
+<span class="nc bnc" id="L251" title="All 2 branches missed.">        if (result.hasErrors()) {</span>
+<span class="nc" id="L252">            String error = result.getAllErrors().get(0).getDefaultMessage();</span>
+<span class="nc" id="L253">            model.addAttribute(MessageConstants.MESSAGE, error);</span>
+<span class="nc" id="L254">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L255">            model.addAttribute(&quot;category&quot;, categories);</span>
+
+<span class="nc" id="L257">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.EDIT_CATEGORIES);</span>
+<span class="nc" id="L258">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.EDIT_CATEGORIES_PAGE);</span>
+<span class="nc" id="L259">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.CATEGORIES_MODAL);</span>
+<span class="nc" id="L260">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+        try {
+<span class="nc" id="L263">            categoryService.update(categories);</span>
+<span class="nc" id="L264">            ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Cập nhật thành công&quot;);</span>
+<span class="nc" id="L265">            ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L266">            return &quot;redirect:&quot; + UrlConstants.CATEGORIES_ADMIN;</span>
+<span class="nc" id="L267">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L268">            model.addAttribute(MessageConstants.MESSAGE, e.getMessage());</span>
+<span class="nc" id="L269">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+
+<span class="nc" id="L271">            model.addAttribute(&quot;category&quot;, categories);</span>
+<span class="nc" id="L272">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.EDIT_CATEGORIES);</span>
+<span class="nc" id="L273">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.EDIT_CATEGORIES_PAGE);</span>
+<span class="nc" id="L274">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.CATEGORIES_MODAL);</span>
+<span class="nc" id="L275">            return ViewPathConstants.ADMIN_LAYOUT;</span>
+        }
+
+    }
+
+    @GetMapping(&quot;/categories/delete/{id}&quot;)
+    public String deleteCategory(@PathVariable(&quot;id&quot;) int id,
+            RedirectAttributes ra) {
+<span class="nc" id="L283">        categoryService.delete(id);</span>
+<span class="nc" id="L284">        ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Xóa thành công&quot;);</span>
+<span class="nc" id="L285">        ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L286">        return &quot;redirect:&quot; + UrlConstants.CATEGORIES_ADMIN;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

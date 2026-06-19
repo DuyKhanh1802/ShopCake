@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">controller</a> &gt; <span class="el_source">AuthController.java</span></div><h1>AuthController.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package controller;
+
+import org.springframework.stereotype.Controller;
+import repository.UsersRepository;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import model.Roles;
+import model.Users;
+import org.mindrot.jbcrypt.BCrypt;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import service.UsersService;
+import validation.Validation;
+import constant.*;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+/**
+ *
+ * @author admin
+ */
+@Controller
+@RequestMapping(&quot;/auth&quot;)
+<span class="nc" id="L37">public class AuthController {</span>
+
+    @Autowired
+    private UsersService userService;
+
+    @GetMapping(&quot;/login&quot;)
+    public String getLogin(Model model) {
+
+<span class="nc" id="L45">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.LOGIN);</span>
+<span class="nc" id="L46">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.LOGIN_PAGE);</span>
+<span class="nc" id="L47">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.LOGIN_Register);</span>
+<span class="nc" id="L48">        return ViewPathConstants.USER_LAYOUT;</span>
+    }
+
+    @GetMapping(&quot;/register&quot;)
+    public String getRegister(Model model) {
+<span class="nc" id="L53">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.LOGIN);</span>
+<span class="nc" id="L54">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.REGISTER_PAGE);</span>
+<span class="nc" id="L55">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.LOGIN_Register);</span>
+<span class="nc" id="L56">        return ViewPathConstants.USER_LAYOUT;</span>
+    }
+
+    @PostMapping(&quot;/login&quot;)
+    public String postLogin(
+            @RequestParam(&quot;email&quot;) String email, // 
+            @RequestParam(&quot;password&quot;) String password, 
+            @RequestParam(value = &quot;rememberMe&quot;, required = false) String rememberMe,
+            HttpServletResponse response,
+            HttpSession session,
+            Model model,
+            RedirectAttributes ra
+    ) {
+ 
+<span class="nc bnc" id="L70" title="All 4 branches missed.">        if (email == null || email.trim().isEmpty()) {</span>
+<span class="nc" id="L71">            model.addAttribute(&quot;message&quot;, &quot;Email không được để trống!&quot;);</span>
+<span class="nc" id="L72">            model.addAttribute(&quot;messageType&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L73">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.LOGIN);</span>
+<span class="nc" id="L74">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.LOGIN_PAGE);</span>
+<span class="nc" id="L75">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.LOGIN_Register);</span>
+<span class="nc" id="L76">            return ViewPathConstants.USER_LAYOUT;</span>
+        }
+
+<span class="nc bnc" id="L79" title="All 4 branches missed.">        if (password == null || password.trim().isEmpty()) {</span>
+<span class="nc" id="L80">            model.addAttribute(&quot;message&quot;, &quot;Mật khẩu không được để trống!&quot;);</span>
+<span class="nc" id="L81">            model.addAttribute(&quot;messageType&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L82">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.LOGIN);</span>
+<span class="nc" id="L83">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.LOGIN_PAGE);</span>
+<span class="nc" id="L84">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.LOGIN_Register);</span>
+<span class="nc" id="L85">            return ViewPathConstants.USER_LAYOUT;</span>
+        }
+
+<span class="nc" id="L88">        Users user = userService.findByMail(email.trim());</span>
+
+<span class="nc bnc" id="L90" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L91">            model.addAttribute(&quot;message&quot;, &quot;Email hoặc mật khẩu không đúng!&quot;);</span>
+<span class="nc" id="L92">            model.addAttribute(&quot;messageType&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L93">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.LOGIN);</span>
+<span class="nc" id="L94">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.LOGIN_PAGE);</span>
+<span class="nc" id="L95">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.LOGIN_Register);</span>
+<span class="nc" id="L96">            return ViewPathConstants.USER_LAYOUT;</span>
+        }
+
+<span class="nc bnc" id="L99" title="All 2 branches missed.">        if (!BCrypt.checkpw(password, user.getPassword())) {</span>
+<span class="nc" id="L100">            model.addAttribute(&quot;message&quot;, &quot;Email hoặc mật khẩu không đúng!&quot;);</span>
+<span class="nc" id="L101">            model.addAttribute(&quot;messageType&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L102">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.LOGIN);</span>
+<span class="nc" id="L103">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.LOGIN_PAGE);</span>
+<span class="nc" id="L104">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.LOGIN_Register);</span>
+<span class="nc" id="L105">            return ViewPathConstants.USER_LAYOUT;</span>
+        }
+
+<span class="nc bnc" id="L108" title="All 2 branches missed.">        if (!user.getStatus()) {</span>
+<span class="nc" id="L109">            model.addAttribute(&quot;message&quot;, &quot;Tài khoản đã bị khóa!&quot;);</span>
+<span class="nc" id="L110">            model.addAttribute(&quot;messageType&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L111">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.LOGIN);</span>
+<span class="nc" id="L112">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.LOGIN_PAGE);</span>
+<span class="nc" id="L113">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.LOGIN_Register);</span>
+<span class="nc" id="L114">            return ViewPathConstants.USER_LAYOUT;</span>
+        }
+
+<span class="nc" id="L117">        session.setAttribute(&quot;user&quot;, user);</span>
+
+<span class="nc bnc" id="L119" title="All 2 branches missed.">        if (rememberMe != null) {</span>
+<span class="nc" id="L120">            Cookie emailCookie = new Cookie(&quot;cookie_email&quot;, email);</span>
+<span class="nc" id="L121">            Cookie rememberCookie = new Cookie(&quot;remember_me&quot;, &quot;true&quot;);</span>
+
+<span class="nc" id="L123">            emailCookie.setMaxAge(60 * 60 * 24 * 7);  // 7 ngày</span>
+<span class="nc" id="L124">            rememberCookie.setMaxAge(60 * 60 * 24 * 7);</span>
+
+<span class="nc" id="L126">            emailCookie.setPath(&quot;/&quot;);</span>
+<span class="nc" id="L127">            rememberCookie.setPath(&quot;/&quot;);</span>
+
+<span class="nc" id="L129">            response.addCookie(emailCookie);</span>
+<span class="nc" id="L130">            response.addCookie(rememberCookie);</span>
+<span class="nc" id="L131">        } else {</span>
+<span class="nc" id="L132">            Cookie emailCookie = new Cookie(&quot;cookie_email&quot;, null);</span>
+<span class="nc" id="L133">            Cookie rememberCookie = new Cookie(&quot;remember_me&quot;, null);</span>
+
+<span class="nc" id="L135">            emailCookie.setMaxAge(0);</span>
+<span class="nc" id="L136">            rememberCookie.setMaxAge(0);</span>
+
+<span class="nc" id="L138">            emailCookie.setPath(&quot;/&quot;);</span>
+<span class="nc" id="L139">            rememberCookie.setPath(&quot;/&quot;);</span>
+
+<span class="nc" id="L141">            response.addCookie(emailCookie);</span>
+<span class="nc" id="L142">            response.addCookie(rememberCookie);</span>
+        }
+<span class="nc bnc" id="L144" title="All 2 branches missed.">        if (user.getRoleId().getRoleId() == 1) {</span>
+<span class="nc" id="L145">            session.setAttribute(&quot;admin&quot;, user);</span>
+<span class="nc" id="L146">            return &quot;redirect:/admin/dashboard&quot;;</span>
+        } else {
+<span class="nc" id="L148">            return &quot;redirect:&quot; + UrlConstants.ACCOUNT;</span>
+        }
+    }
+
+    @PostMapping(&quot;/register&quot;)
+    public String postRegister(
+            @Valid @ModelAttribute Users user,
+            BindingResult result,
+            @RequestParam(&quot;confirmPassword&quot;) String confirmPassword,
+            Model model,
+            RedirectAttributes ra
+    ) {
+<span class="nc bnc" id="L160" title="All 2 branches missed.">        if (result.hasErrors()) {</span>
+<span class="nc" id="L161">            String error = result.getAllErrors().get(0).getDefaultMessage();</span>
+<span class="nc" id="L162">            model.addAttribute(MessageConstants.MESSAGE, error);</span>
+<span class="nc" id="L163">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L164">            model.addAttribute(&quot;user&quot;, user);</span>
+<span class="nc" id="L165">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.RESGITER);</span>
+<span class="nc" id="L166">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.REGISTER_PAGE);</span>
+<span class="nc" id="L167">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.LOGIN_Register);</span>
+<span class="nc" id="L168">            return ViewPathConstants.USER_LAYOUT;</span>
+
+        }
+
+<span class="nc bnc" id="L172" title="All 2 branches missed.">        if (!user.getPassword().equals(confirmPassword)) {</span>
+<span class="nc" id="L173">            model.addAttribute(&quot;msg&quot;, &quot;Mật khẩu không khớp&quot;);</span>
+<span class="nc" id="L174">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.REGISTER_PAGE);</span>
+<span class="nc" id="L175">            model.addAttribute(&quot;user&quot;, user);</span>
+
+<span class="nc" id="L177">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.RESGITER);</span>
+<span class="nc" id="L178">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.REGISTER_PAGE);</span>
+<span class="nc" id="L179">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.LOGIN_Register);</span>
+<span class="nc" id="L180">            return ViewPathConstants.USER_LAYOUT;</span>
+        }
+
+        try {
+
+<span class="nc" id="L185">            String pwdHash = BCrypt.hashpw(user.getPassword(), BCrypt.gensalt());</span>
+<span class="nc" id="L186">            user.setPassword(pwdHash);</span>
+
+<span class="nc" id="L188">            Roles role = userService.findRoleByid(2);</span>
+<span class="nc" id="L189">            user.setRoleId(role);</span>
+<span class="nc" id="L190">            user.setStatus(true);</span>
+
+<span class="nc" id="L192">            ra.addFlashAttribute(MessageConstants.MESSAGE, &quot;Đăng ký thành công&quot;);</span>
+<span class="nc" id="L193">            ra.addFlashAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.SUCCESS);</span>
+<span class="nc" id="L194">            userService.create(user);</span>
+<span class="nc" id="L195">            return &quot;redirect:&quot; + UrlConstants.LOGIN;</span>
+<span class="nc" id="L196">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L197">            model.addAttribute(MessageConstants.MESSAGE, e.getMessage());</span>
+<span class="nc" id="L198">            model.addAttribute(MessageConstants.MESSAGE_TYPE, MessageConstants.ERROR);</span>
+<span class="nc" id="L199">            model.addAttribute(&quot;user&quot;, user);</span>
+
+<span class="nc" id="L201">            model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.RESGITER);</span>
+<span class="nc" id="L202">            model.addAttribute(ViewConstants.BODY, ViewPathConstants.REGISTER_PAGE);</span>
+<span class="nc" id="L203">            model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.LOGIN_Register);</span>
+<span class="nc" id="L204">            return ViewPathConstants.USER_LAYOUT;</span>
+        }
+
+    }
+
+    @GetMapping(&quot;/logout&quot;)
+    public String postLogout(
+            HttpSession session,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+
+<span class="nc bnc" id="L216" title="All 2 branches missed.">        if (session != null) {</span>
+<span class="nc" id="L217">            session.invalidate();</span>
+        }
+<span class="nc" id="L219">        Cookie[] cookies = request.getCookies();</span>
+<span class="nc bnc" id="L220" title="All 2 branches missed.">        if (cookies != null) {</span>
+<span class="nc bnc" id="L221" title="All 2 branches missed.">            for (Cookie c : cookies) {</span>
+<span class="nc bnc" id="L222" title="All 2 branches missed.">                if (&quot;cookie_email&quot;.equals(c.getName())</span>
+<span class="nc bnc" id="L223" title="All 2 branches missed.">                        || &quot;remember_me&quot;.equals(c.getName())) {</span>
+<span class="nc" id="L224">                    c.setValue(&quot;&quot;);</span>
+<span class="nc" id="L225">                    c.setMaxAge(0);</span>
+<span class="nc" id="L226">                    c.setPath(&quot;/&quot;);</span>
+
+<span class="nc" id="L228">                    response.addCookie(c);</span>
+                }
+            }
+        }
+<span class="nc" id="L232">        return &quot;redirect:&quot; + UrlConstants.LOGIN;</span>
+    }
+    
+    @GetMapping(&quot;/account&quot;)
+    public String account(HttpSession session, Model model) {
+
+<span class="nc" id="L238">        Object user = session.getAttribute(SessionConstants.USER);</span>
+<span class="nc bnc" id="L239" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L240">            return &quot;redirect:&quot; + UrlConstants.LOGIN;</span>
+        }
+
+<span class="nc" id="L243">        model.addAttribute(ViewConstants.PAGE_TITLE, PageTitleConstants.ACCOUNT);</span>
+<span class="nc" id="L244">        model.addAttribute(ViewConstants.BODY, ViewPathConstants.ACCOUNT_PAGE);</span>
+<span class="nc" id="L245">        model.addAttribute(ViewConstants.PAGE_CSS, CssConstants.ACCOUNT);</span>
+<span class="nc" id="L246">        model.addAttribute(&quot;user&quot;, user);</span>
+
+<span class="nc" id="L248">        return ViewPathConstants.USER_LAYOUT;</span>
+    }
+
+    // Lưu chỉnh sửa thông tin
+    @PostMapping(&quot;/account/update&quot;)
+    public String updateAccount(
+            @RequestParam(&quot;fullName&quot;) String fullName,
+            @RequestParam(&quot;email&quot;) String email,
+            @RequestParam(&quot;phone&quot;) String phone,
+            HttpSession session,
+            RedirectAttributes ra
+    ) {
+
+<span class="nc" id="L261">        Users user = (Users) session.getAttribute(SessionConstants.USER);</span>
+<span class="nc bnc" id="L262" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L263">            return &quot;redirect:&quot; + UrlConstants.LOGIN;</span>
+        }
+
+        // cập nhật object
+<span class="nc" id="L267">        user.setFullName(fullName);</span>
+<span class="nc" id="L268">        user.setEmail(email);</span>
+<span class="nc" id="L269">        user.setPhone(phone);</span>
+
+        try {
+<span class="nc" id="L272">            userService.update(user);</span>
+
+<span class="nc" id="L274">            Users userUpdate = userService.getById(user.getUserId());</span>
+<span class="nc" id="L275">            session.setAttribute(SessionConstants.USER, userUpdate);</span>
+            
+<span class="nc" id="L277">            ra.addFlashAttribute(&quot;message&quot;, &quot;Cập nhật thành công!&quot;);</span>
+<span class="nc" id="L278">            ra.addFlashAttribute(&quot;messageType&quot;, &quot;success&quot;);</span>
+<span class="nc" id="L279">        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L280">            ra.addFlashAttribute(&quot;message&quot;, e.getMessage());</span>
+<span class="nc" id="L281">            ra.addFlashAttribute(&quot;messageType&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L282">        }</span>
+<span class="nc" id="L283">        return &quot;redirect:&quot; + UrlConstants.ACCOUNT;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

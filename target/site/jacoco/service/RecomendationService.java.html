@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RecomendationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">service</a> &gt; <span class="el_source">RecomendationService.java</span></div><h1>RecomendationService.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package service;
+
+import model.Orders;
+import model.OrderDetails;
+import model.Products;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+<span class="nc" id="L17">public class RecomendationService {</span>
+    
+    @Autowired
+    private OrderDetailsService orderDetailsService;
+    
+    @Autowired
+    private OrdersService ordersService;
+    
+    @Autowired
+    private ProductsService productsService;
+    
+
+    public List&lt;Products&gt; getRecommendations(int userId, int limit) {
+<span class="nc" id="L30">        System.out.println(&quot;=== COLLABORATIVE FILTERING START ===&quot;);</span>
+<span class="nc" id="L31">        System.out.println(&quot;User ID: &quot; + userId);</span>
+        
+        // BƯỚC 1: Lấy tất cả sản phẩm user đã mua
+<span class="nc" id="L34">        Set&lt;Integer&gt; userProducts = getUserPurchasedProducts(userId);</span>
+<span class="nc" id="L35">        System.out.println(&quot;User purchased products: &quot; + userProducts.size());</span>
+        
+        // Nếu user chưa mua gì → Trả về sản phẩm phổ biến
+<span class="nc bnc" id="L38" title="All 2 branches missed.">        if (userProducts.isEmpty()) {</span>
+<span class="nc" id="L39">            System.out.println(&quot;User has no purchase history → Return popular products&quot;);</span>
+<span class="nc" id="L40">            return getPopularProducts(limit);</span>
+        }
+        
+        // BƯỚC 2: Tìm users tương tự
+<span class="nc" id="L44">        List&lt;SimilarUser&gt; similarUsers = findSimilarUsers(userId, userProducts);</span>
+<span class="nc" id="L45">        System.out.println(&quot;Found similar users: &quot; + similarUsers.size());</span>
+        
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        if (similarUsers.isEmpty()) {</span>
+<span class="nc" id="L48">            System.out.println(&quot;No similar users found → Return popular products&quot;);</span>
+<span class="nc" id="L49">            return getPopularProducts(limit);</span>
+        }
+        
+        // BƯỚC 3: Tính điểm cho mỗi sản phẩm
+<span class="nc" id="L53">        Map&lt;Integer, Integer&gt; productScores = new HashMap&lt;&gt;();</span>
+        
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        for (SimilarUser similar : similarUsers) {</span>
+<span class="nc" id="L56">            Set&lt;Integer&gt; theirProducts = getUserPurchasedProducts(similar.userId);</span>
+            
+<span class="nc" id="L58">            System.out.println(&quot;Similar User &quot; + similar.userId + </span>
+<span class="nc" id="L59">                             &quot; (score: &quot; + similar.score + &quot;) has &quot; + theirProducts.size() + &quot; products&quot;);</span>
+            
+<span class="nc bnc" id="L61" title="All 2 branches missed.">            for (Integer productId : theirProducts) {</span>
+                // Chỉ tính điểm cho sản phẩm user CHƯA mua
+<span class="nc bnc" id="L63" title="All 2 branches missed.">                if (!userProducts.contains(productId)) {</span>
+<span class="nc" id="L64">                    productScores.put(productId, </span>
+<span class="nc" id="L65">                        productScores.getOrDefault(productId, 0) + similar.score);</span>
+                }
+<span class="nc" id="L67">            }</span>
+<span class="nc" id="L68">        }</span>
+        
+<span class="nc" id="L70">        System.out.println(&quot;Candidate products: &quot; + productScores.size());</span>
+        
+        // BƯỚC 4: Sort theo score và trả về top N
+<span class="nc" id="L73">        List&lt;Products&gt; recommendations = productScores.entrySet().stream()</span>
+<span class="nc" id="L74">            .sorted(Map.Entry.&lt;Integer, Integer&gt;comparingByValue().reversed())</span>
+<span class="nc" id="L75">            .limit(limit)</span>
+<span class="nc" id="L76">            .map(entry -&gt; {</span>
+<span class="nc" id="L77">                Products p = productsService.findById(entry.getKey());</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">                System.out.println(&quot;  → &quot; + (p != null ? p.getProductName() : &quot;null&quot;) + </span>
+<span class="nc" id="L79">                                 &quot; (score: &quot; + entry.getValue() + &quot;)&quot;);</span>
+<span class="nc" id="L80">                return p;</span>
+            })
+<span class="nc" id="L82">            .filter(Objects::nonNull)</span>
+<span class="nc" id="L83">            .collect(Collectors.toList());</span>
+        
+<span class="nc" id="L85">        System.out.println(&quot;=== COLLABORATIVE FILTERING END ===&quot;);</span>
+<span class="nc" id="L86">        System.out.println(&quot;Recommendations: &quot; + recommendations.size());</span>
+        
+<span class="nc" id="L88">        return recommendations;</span>
+    }
+
+    private Set&lt;Integer&gt; getUserPurchasedProducts(int userId) {
+<span class="nc" id="L92">        List&lt;Orders&gt; orders = ordersService.finOrderByUser(userId);</span>
+<span class="nc" id="L93">        Set&lt;Integer&gt; products = new HashSet&lt;&gt;();</span>
+        
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        for (Orders order : orders) {</span>
+            // Chỉ tính đơn đã hoàn thành
+<span class="nc bnc" id="L97" title="All 4 branches missed.">            if (&quot;Completed&quot;.equals(order.getStatus()) || &quot;Delivered&quot;.equals(order.getStatus())) {</span>
+<span class="nc" id="L98">                List&lt;OrderDetails&gt; details = orderDetailsService.findByOrder(order.getOrderId());</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">                for (OrderDetails detail : details) {</span>
+<span class="nc" id="L100">                    products.add(detail.getProductId().getProductId());</span>
+<span class="nc" id="L101">                }</span>
+            }
+<span class="nc" id="L103">        }</span>
+        
+<span class="nc" id="L105">        return products;</span>
+    }
+
+    private List&lt;SimilarUser&gt; findSimilarUsers(int userId, Set&lt;Integer&gt; userProducts) {
+        // Lấy tất cả users và sản phẩm họ đã mua
+<span class="nc" id="L110">        Map&lt;Integer, Set&lt;Integer&gt;&gt; allUserProducts = new HashMap&lt;&gt;();</span>
+        
+<span class="nc" id="L112">        List&lt;Orders&gt; allOrders = ordersService.findAll();</span>
+        
+<span class="nc bnc" id="L114" title="All 2 branches missed.">        for (Orders order : allOrders) {</span>
+<span class="nc" id="L115">            int otherUserId = order.getUserId().getUserId();</span>
+            
+            // Skip chính user hiện tại
+<span class="nc bnc" id="L118" title="All 2 branches missed.">            if (otherUserId == userId) continue;</span>
+            
+            // Chỉ tính đơn completed
+<span class="nc bnc" id="L121" title="All 2 branches missed.">            if (!&quot;Completed&quot;.equals(order.getStatus()) &amp;&amp; </span>
+<span class="nc bnc" id="L122" title="All 2 branches missed.">                !&quot;Delivered&quot;.equals(order.getStatus())) {</span>
+<span class="nc" id="L123">                continue;</span>
+            }
+            
+<span class="nc" id="L126">            allUserProducts.putIfAbsent(otherUserId, new HashSet&lt;&gt;());</span>
+            
+<span class="nc" id="L128">            List&lt;OrderDetails&gt; details = orderDetailsService.findByOrder(order.getOrderId());</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">            for (OrderDetails detail : details) {</span>
+<span class="nc" id="L130">                allUserProducts.get(otherUserId).add(detail.getProductId().getProductId());</span>
+<span class="nc" id="L131">            }</span>
+<span class="nc" id="L132">        }</span>
+        
+        // Tính similarity với từng user
+<span class="nc" id="L135">        List&lt;SimilarUser&gt; similarUsers = new ArrayList&lt;&gt;();</span>
+        
+<span class="nc bnc" id="L137" title="All 2 branches missed.">        for (Map.Entry&lt;Integer, Set&lt;Integer&gt;&gt; entry : allUserProducts.entrySet()) {</span>
+<span class="nc" id="L138">            int otherUserId = entry.getKey();</span>
+<span class="nc" id="L139">            Set&lt;Integer&gt; otherProducts = entry.getValue();</span>
+            
+            // Tính số sản phẩm chung (intersection)
+<span class="nc" id="L142">            Set&lt;Integer&gt; intersection = new HashSet&lt;&gt;(userProducts);</span>
+<span class="nc" id="L143">            intersection.retainAll(otherProducts);</span>
+            
+            // Nếu có sản phẩm chung → Tính similarity
+<span class="nc bnc" id="L146" title="All 2 branches missed.">            if (!intersection.isEmpty()) {</span>
+                // Jaccard Similarity (cải tiến)
+<span class="nc" id="L148">                double similarity = (double) intersection.size() / </span>
+<span class="nc" id="L149">                    Math.sqrt((double) userProducts.size() * otherProducts.size());</span>
+                
+                // Convert sang điểm (0-100)
+<span class="nc" id="L152">                int score = (int) (similarity * 100);</span>
+                
+<span class="nc bnc" id="L154" title="All 2 branches missed.">                if (score &gt; 0) {</span>
+<span class="nc" id="L155">                    similarUsers.add(new SimilarUser(otherUserId, score));</span>
+                }
+            }
+<span class="nc" id="L158">        }</span>
+        
+        // Sort theo similarity giảm dần, lấy top 10
+<span class="nc" id="L161">        return similarUsers.stream()</span>
+<span class="nc" id="L162">            .sorted((a, b) -&gt; b.score - a.score)</span>
+<span class="nc" id="L163">            .limit(10)</span>
+<span class="nc" id="L164">            .collect(Collectors.toList());</span>
+    }
+    
+    /**
+     * Fallback: Trả về sản phẩm phổ biến nhất (có nhiều người mua)
+     */
+    private List&lt;Products&gt; getPopularProducts(int limit) {
+        // Đếm số lần mỗi sản phẩm được mua
+<span class="nc" id="L172">        Map&lt;Integer, Integer&gt; productCounts = new HashMap&lt;&gt;();</span>
+        
+<span class="nc" id="L174">        List&lt;Orders&gt; allOrders = ordersService.findAll();</span>
+        
+<span class="nc bnc" id="L176" title="All 2 branches missed.">        for (Orders order : allOrders) {</span>
+<span class="nc bnc" id="L177" title="All 4 branches missed.">            if (&quot;Completed&quot;.equals(order.getStatus()) || &quot;Delivered&quot;.equals(order.getStatus())) {</span>
+<span class="nc" id="L178">                List&lt;OrderDetails&gt; details = orderDetailsService.findByOrder(order.getOrderId());</span>
+<span class="nc bnc" id="L179" title="All 2 branches missed.">                for (OrderDetails detail : details) {</span>
+<span class="nc" id="L180">                    int productId = detail.getProductId().getProductId();</span>
+<span class="nc" id="L181">                    productCounts.put(productId, productCounts.getOrDefault(productId, 0) + 1);</span>
+<span class="nc" id="L182">                }</span>
+            }
+<span class="nc" id="L184">        }</span>
+        
+        
+        
+        // Sort theo số lần mua
+<span class="nc" id="L189">        return productCounts.entrySet().stream()</span>
+<span class="nc" id="L190">            .sorted(Map.Entry.&lt;Integer, Integer&gt;comparingByValue().reversed())</span>
+<span class="nc" id="L191">            .limit(limit)</span>
+<span class="nc" id="L192">            .map(entry -&gt; productsService.findById(entry.getKey()))</span>
+<span class="nc" id="L193">            .filter(Objects::nonNull)</span>
+<span class="nc" id="L194">            .collect(Collectors.toList());</span>
+    }
+
+    static class SimilarUser {
+        int userId;
+        int score;  
+        
+<span class="nc" id="L201">        SimilarUser(int userId, int score) {</span>
+<span class="nc" id="L202">            this.userId = userId;</span>
+<span class="nc" id="L203">            this.score = score;</span>
+<span class="nc" id="L204">        }</span>
+        
+        @Override
+        public String toString() {
+<span class="nc" id="L208">            return &quot;User &quot; + userId + &quot; (score: &quot; + score + &quot;)&quot;;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

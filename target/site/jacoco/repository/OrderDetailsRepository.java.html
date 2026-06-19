@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderDetailsRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">repository</a> &gt; <span class="el_source">OrderDetailsRepository.java</span></div><h1>OrderDetailsRepository.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package repository;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.Persistence;
+import java.math.BigDecimal;
+import java.util.List;
+import model.OrderDetails;
+import org.springframework.stereotype.Repository;
+
+/**
+ *
+ * @author admin
+ */
+@Repository
+<span class="nc" id="L22">public class OrderDetailsRepository {</span>
+
+<span class="nc" id="L24">    private static final EntityManagerFactory emf = Persistence.createEntityManagerFactory(&quot;cakeManager&quot;);</span>
+
+    public void create(OrderDetails details) {
+<span class="nc" id="L27">        EntityManager em = emf.createEntityManager();</span>
+<span class="nc" id="L28">        EntityTransaction tx = em.getTransaction();</span>
+        try {
+<span class="nc" id="L30">            tx.begin();</span>
+<span class="nc" id="L31">            em.persist(details);</span>
+<span class="nc" id="L32">            tx.commit();</span>
+<span class="nc" id="L33">        } catch (Exception e) {</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">            if (tx.isActive()) {</span>
+<span class="nc" id="L35">                tx.rollback();</span>
+            }
+<span class="nc" id="L37">            throw e;</span>
+        } finally {
+<span class="nc" id="L39">            em.close();</span>
+        }
+<span class="nc" id="L41">    }</span>
+
+    public void update(OrderDetails details) {
+<span class="nc" id="L44">        EntityManager em = emf.createEntityManager();</span>
+<span class="nc" id="L45">        EntityTransaction tx = em.getTransaction();</span>
+        try {
+<span class="nc" id="L47">            tx.begin();</span>
+<span class="nc" id="L48">            em.merge(details);</span>
+<span class="nc" id="L49">            tx.commit();</span>
+<span class="nc" id="L50">        } catch (Exception e) {</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">            if (tx.isActive()) {</span>
+<span class="nc" id="L52">                tx.rollback();</span>
+            }
+<span class="nc" id="L54">            throw e;</span>
+        } finally {
+<span class="nc" id="L56">            em.close();</span>
+        }
+<span class="nc" id="L58">    }</span>
+
+    public void delete(int id) {
+<span class="nc" id="L61">        EntityManager em = emf.createEntityManager();</span>
+<span class="nc" id="L62">        EntityTransaction tx = em.getTransaction();</span>
+        try {
+<span class="nc" id="L64">            tx.begin();</span>
+<span class="nc" id="L65">            OrderDetails o = em.find(OrderDetails.class, id);</span>
+<span class="nc" id="L66">            em.remove(o);</span>
+<span class="nc" id="L67">            tx.commit();</span>
+<span class="nc" id="L68">        } catch (Exception e) {</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">            if (tx.isActive()) {</span>
+<span class="nc" id="L70">                tx.rollback();</span>
+            }
+<span class="nc" id="L72">            throw e;</span>
+        } finally {
+<span class="nc" id="L74">            em.close();</span>
+        }
+<span class="nc" id="L76">    }</span>
+
+    // Tìm sản phẩm trong giỏ hàng cụ thể
+    public OrderDetails findByOrderAndProduct(int orderId, int productId) {
+<span class="nc" id="L80">        EntityManager em = emf.createEntityManager();</span>
+        try {
+<span class="nc" id="L82">            return em.createQuery(&quot;Select o from OrderDetails o &quot;</span>
+                    + &quot;where o.orderId.orderId = :oid &quot;
+                    + &quot;and o.productId.productId = :pid&quot;,
+                    OrderDetails.class
+<span class="nc" id="L86">            ).setParameter(&quot;oid&quot;, orderId)</span>
+<span class="nc" id="L87">                    .setParameter(&quot;pid&quot;, productId)</span>
+<span class="nc" id="L88">                    .getResultStream()</span>
+<span class="nc" id="L89">                    .findFirst()</span>
+<span class="nc" id="L90">                    .orElse(null);</span>
+        } finally {
+<span class="nc" id="L92">            em.close();</span>
+        }
+    }
+
+    // Lấy toàn bộ sản phẩm trong đơn hàng
+    // ấy toàn bộ các dòng OrderDetails thuộc về một đơn hàng (Orders) có orderId
+    public List&lt;OrderDetails&gt; findByOrder(int orderId) {
+<span class="nc" id="L99">        EntityManager em = emf.createEntityManager();</span>
+        try {
+<span class="nc" id="L101">            return em.createQuery(&quot;Select o from OrderDetails o &quot;</span>
+                    + &quot;where o.orderId.orderId = :oid&quot;,
+                    OrderDetails.class
+<span class="nc" id="L104">            ).setParameter(&quot;oid&quot;, orderId)</span>
+<span class="nc" id="L105">                    .getResultList();</span>
+
+        } finally {
+<span class="nc" id="L108">            em.close();</span>
+        }
+    }
+
+    public OrderDetails findById(int id) {
+<span class="nc" id="L113">        EntityManager em = emf.createEntityManager();</span>
+        try {
+<span class="nc" id="L115">            return em.find(OrderDetails.class, id);</span>
+        } finally {
+<span class="nc" id="L117">            em.close();</span>
+        }
+    }
+
+    // lấy tất cả đơn hàng có chứa sản phẩm cụ thể
+    // vd sp nay co trg nhg don nap
+    public List&lt;OrderDetails&gt; findByProduct(int productId) {
+<span class="nc" id="L124">        EntityManager em = emf.createEntityManager();</span>
+        try {
+<span class="nc" id="L126">            return em.createQuery(&quot;Select o from OrderDetails o &quot;</span>
+                    + &quot;where o.productId.productId = :pid&quot;,
+                    OrderDetails.class
+<span class="nc" id="L129">            ).setParameter(&quot;pid&quot;, productId)</span>
+<span class="nc" id="L130">                    .getResultList();</span>
+        } finally {
+<span class="nc" id="L132">            em.close();</span>
+        }
+    }
+
+    // tính tổng tiền của đơn
+    public BigDecimal caculateCartTotal(int orderId) {
+<span class="nc" id="L138">        EntityManager em = emf.createEntityManager();</span>
+        try {
+<span class="nc" id="L140">            BigDecimal results = em.createQuery(</span>
+                    &quot;Select sum(o.quantity * o.price) from OrderDetails o &quot;
+                    + &quot;where o.orderId.orderId = :oid&quot;,
+                    BigDecimal.class
+<span class="nc" id="L144">            ).setParameter(&quot;oid&quot;, orderId)</span>
+<span class="nc" id="L145">                    .getSingleResult();</span>
+<span class="nc bnc" id="L146" title="All 2 branches missed.">            return results != null ? results : BigDecimal.ZERO;</span>
+        } finally {
+<span class="nc" id="L148">            em.close();</span>
+        }
+
+    }
+
+    // đếm số lượng sản phẩm có trg đơn
+    public Long countItemsByOrder(int orderId) {
+<span class="nc" id="L155">        EntityManager em = emf.createEntityManager();</span>
+        try {
+<span class="nc" id="L157">            return em.createQuery(&quot;Select count(o) from OrderDetails o &quot;</span>
+                    + &quot;where o.orderId.orderId = :oid&quot;,
+                    Long.class
+<span class="nc" id="L160">            ).setParameter(&quot;oid&quot;, orderId)</span>
+<span class="nc" id="L161">                    .getSingleResult();</span>
+        } finally {
+<span class="nc" id="L163">            em.close();</span>
+        }
+    }
+
+    //Tổng số sản phẩm trong đơn hàng
+    public Long sumQuantityByOrder(int orderId) {
+<span class="nc" id="L169">        EntityManager em = emf.createEntityManager();</span>
+        try {
+<span class="nc" id="L171">            Long results = em.createQuery(&quot;Select sum(o.quantity) from OrderDetails o &quot;</span>
+                    + &quot;where o.orderId.orderId = :oid&quot;,
+                    Long.class
+<span class="nc" id="L174">            ).setParameter(&quot;oid&quot;, orderId)</span>
+<span class="nc" id="L175">                    .getSingleResult();</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">            return results != null ? results : 0L;</span>
+        } finally {
+<span class="nc" id="L178">            em.close();</span>
+        }
+    }
+
+    // xóa tất cả trong 1 chi tiết đơn hàng
+    public void deleteByOrder(int orderId) {
+<span class="nc" id="L184">        EntityManager em = emf.createEntityManager();</span>
+<span class="nc" id="L185">        EntityTransaction tx = em.getTransaction();</span>
+        try {
+<span class="nc" id="L187">            tx.begin();</span>
+<span class="nc" id="L188">            em.createQuery(&quot;Delete from OrderDetails o &quot;</span>
+                    + &quot;where o.orderId.orderId = :oid&quot;
+<span class="nc" id="L190">            ).setParameter(&quot;oid&quot;, orderId)</span>
+<span class="nc" id="L191">                    .executeUpdate();</span>
+<span class="nc" id="L192">            tx.commit();</span>
+<span class="nc" id="L193">        } catch (Exception e) {</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">            if (tx.isActive()) {</span>
+<span class="nc" id="L195">                tx.rollback();</span>
+            }
+<span class="nc" id="L197">            throw e;</span>
+        } finally {
+<span class="nc" id="L199">            em.close();</span>
+        }
+<span class="nc" id="L201">    }</span>
+
+    public List&lt;Object[]&gt; getTopSellingProducts(int limit) {
+<span class="nc" id="L204">        EntityManager em = emf.createEntityManager();</span>
+        try {
+<span class="nc" id="L206">            return em.createQuery(</span>
+                    &quot;SELECT o.productId, &quot;
+                    + &quot;       o.productId.productName, &quot;
+                    + 
+                    &quot;       SUM(o.quantity) as totalSold, &quot;
+                    + &quot;       SUM(o.quantity * o.price) as revenue &quot;
+                    + 
+                    &quot;FROM OrderDetails o &quot;
+                    + &quot;WHERE o.orderId.status NOT IN ('Cart', 'Cancelled') &quot;
+                    + 
+                    &quot;GROUP BY o.productId, o.productId.productName &quot;
+                    + &quot;ORDER BY revenue DESC&quot;, // 
+                    Object[].class
+            )
+<span class="nc" id="L220">                    .setMaxResults(limit)</span>
+<span class="nc" id="L221">                    .getResultList();</span>
+        } finally {
+<span class="nc" id="L223">            em.close();</span>
+        }
+    }
+
+    public Double calculateRevenueByProduct(int productId) {
+<span class="nc" id="L228">        EntityManager em = emf.createEntityManager();</span>
+        try {
+<span class="nc" id="L230">            Double results = em.createQuery(&quot;Select sum(o.price * o.quantity) OrderDetails o &quot;</span>
+                    + &quot;where o.productId.productId = :pid &quot;
+                    + &quot;and o.orderId.status in ('Completed','Deliverd')&quot;,
+                    Double.class
+<span class="nc" id="L234">            ).setParameter(&quot;pid&quot;, productId)</span>
+<span class="nc" id="L235">                    .getSingleResult();</span>
+<span class="nc bnc" id="L236" title="All 2 branches missed.">            return results != null ? results : 0.0;</span>
+        } finally {
+<span class="nc" id="L238">            em.close();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VNPAYConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">config</a> &gt; <span class="el_source">VNPAYConfig.java</span></div><h1>VNPAYConfig.java</h1><pre class="source lang-java linenums">package config;
+
+import jakarta.servlet.http.HttpServletRequest;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+
+<span class="nc" id="L11">public class VNPAYConfig {</span>
+
+//    public static final String vnp_TmnCode = &quot;SWQ5COEE&quot;;
+//    public static final String vnp_HashSecret = &quot;0GGPQSSTKJUOEZ1HN1J49HYLQ96531Y3&quot;;
+//    public static final String vnp_PayUrl = &quot;https://sandbox.vnpayment.vn/paymentv2/vpcpay.html&quot;;
+//    public static final String vnp_ReturnUrl = &quot;http://localhost:8080/shopcake/payment/vnpay-return&quot;;
+//    public static final String vnp_Version = &quot;2.1.0&quot;;
+//    public static final String vnp_Command = &quot;pay&quot;;
+//    public static final String vnp_OrderType = &quot;other&quot;;
+//    public static final String vnp_Locale = &quot;vn&quot;;
+//    public static final String vnp_CurrCode = &quot;VND&quot;;
+//
+//    public static String getIpAddress(HttpServletRequest request) {
+//        String ip = request.getHeader(&quot;X-FORWARDED-FOR&quot;);
+//        if (ip == null || ip.length() == 0) {
+//            ip = request.getRemoteAddr();
+//        }
+//        if (ip.equals(&quot;0:0:0:0:0:0:0:1&quot;)) {
+//            ip = &quot;127.0.0.1&quot;;
+//        }
+//        return ip;
+//    }
+//
+//    /**
+//     * ⭐ Build Hash Data - CÓ URL ENCODE
+//     * Dùng để tính secure hash
+//     */
+//    public static String hashAllFields(Map&lt;String, String&gt; fields) {
+//    fields.remove(&quot;vnp_SecureHash&quot;);
+//    fields.remove(&quot;vnp_SecureHashType&quot;);
+//
+//    List&lt;String&gt; fieldNames = new ArrayList&lt;&gt;(fields.keySet());
+//    Collections.sort(fieldNames);
+//
+//    StringBuilder hashData = new StringBuilder();
+//
+//    for (String fieldName : fieldNames) {
+//        String fieldValue = fields.get(fieldName);
+//
+//        if (fieldValue != null &amp;&amp; fieldValue.length() &gt; 0) {
+//
+//            hashData.append(fieldName); // ❌ KHÔNG encode
+//            hashData.append('=');
+//            hashData.append(fieldValue); // ❌ KHÔNG encode
+//            hashData.append('&amp;');
+//        }
+//    }
+//
+//    if (hashData.length() &gt; 0) {
+//        hashData.deleteCharAt(hashData.length() - 1);
+//    }
+//
+//    return hashData.toString();
+//}
+//
+//    /**
+//     * ⭐ Build Query String - CÓ URL ENCODE
+//     * Dùng để build payment URL
+//     * @param params
+//     * @param params
+//     * @param params
+//     */
+//    /**
+// * ⭐ Build Query String - CÓ URL ENCODE
+// * Dùng để build payment URL
+// */
+//public static String buildQueryString(Map&lt;String, String&gt; params) {
+//    List&lt;String&gt; fieldNames = new ArrayList&lt;&gt;(params.keySet());
+//    Collections.sort(fieldNames);
+//    
+//    StringBuilder query = new StringBuilder();
+//    try {
+//        for (String fieldName : fieldNames) {
+//            String fieldValue = params.get(fieldName);
+//            if (fieldValue != null &amp;&amp; fieldValue.length() &gt; 0) {
+//                query.append(URLEncoder.encode(fieldName, StandardCharsets.UTF_8.toString()));
+//                query.append('=');
+//                query.append(URLEncoder.encode(fieldValue, StandardCharsets.UTF_8.toString()));
+//                query.append('&amp;');
+//            }
+//        }
+//        
+//        // Xóa dấu &amp; cuối cùng
+//        if (query.length() &gt; 0) {
+//            query.deleteCharAt(query.length() - 1);
+//        }
+//    } catch (Exception e) {
+//        e.printStackTrace();
+//    }
+//    
+//    return query.toString();
+//}
+//
+//    /**
+//     * HMAC SHA-512
+//     */
+//    public static String hmacSHA512(String key, String data) {
+//        try {
+//            Mac hmac512 = Mac.getInstance(&quot;HmacSHA512&quot;);
+//            SecretKeySpec secretKey = new SecretKeySpec(
+//                    key.getBytes(StandardCharsets.UTF_8), &quot;HmacSHA512&quot;);
+//            hmac512.init(secretKey);
+//            byte[] result = hmac512.doFinal(data.getBytes(StandardCharsets.UTF_8));
+//
+//            StringBuilder sb = new StringBuilder();
+//            for (byte b : result) {
+//                sb.append(String.format(&quot;%02x&quot;, b));
+//            }
+//            return sb.toString();
+//        } catch (Exception e) {
+//            throw new RuntimeException(&quot;Error creating HMAC SHA-512&quot;, e);
+//        }
+//    }
+//    
+//    /**
+// * ⭐ Build Query String - CÓ URL ENCODE
+// * Dùng để build payment URL
+// */
+    // ================== ĐIỀN VÀO ĐÂY ==================
+    public static final String vnp_TmnCode = &quot;SWQ5COEE&quot;;    // &lt;- Điền từ email
+    public static final String vnp_HashSecret = &quot;0GGPQSSTKJUOEZ1HN1J49HYLQ96531Y3&quot;; // &lt;- Điền từ email
+    // ===================================================
+
+    public static final String vnp_PayUrl = &quot;https://sandbox.vnpayment.vn/paymentv2/vpcpay.html&quot;;
+    public static final String vnp_ReturnUrl = &quot;http://localhost:8080/shopcake/payment/vnpay/return&quot;;
+    public static final String vnp_Version = &quot;2.1.0&quot;;
+    public static final String vnp_Command = &quot;pay&quot;;
+
+   public static String getIpAddress(HttpServletRequest request) {
+
+<span class="nc" id="L141">    String ip = request.getHeader(&quot;X-FORWARDED-FOR&quot;);</span>
+
+<span class="nc bnc" id="L143" title="All 4 branches missed.">    if (ip == null || ip.isEmpty()) {</span>
+<span class="nc" id="L144">        ip = request.getRemoteAddr();</span>
+    }
+
+<span class="nc bnc" id="L147" title="All 2 branches missed.">    if (&quot;0:0:0:0:0:0:0:1&quot;.equals(ip)) {</span>
+<span class="nc" id="L148">        ip = &quot;127.0.0.1&quot;;</span>
+    }
+
+<span class="nc" id="L151">    return ip;</span>
+}
+
+    public static String getCurrentDateTime() {
+<span class="nc" id="L155">        SimpleDateFormat sdf = new SimpleDateFormat(&quot;yyyyMMddHHmmss&quot;);</span>
+<span class="nc" id="L156">        return sdf.format(new Date());</span>
+    }
+
+    public static String getExpireDateTime(int minutes) {
+<span class="nc" id="L160">        Calendar cal = Calendar.getInstance();</span>
+<span class="nc" id="L161">        cal.add(Calendar.MINUTE, minutes);</span>
+<span class="nc" id="L162">        SimpleDateFormat sdf = new SimpleDateFormat(&quot;yyyyMMddHHmmss&quot;);</span>
+<span class="nc" id="L163">        return sdf.format(cal.getTime());</span>
+    }
+
+   public static String buildHashData(Map&lt;String, String&gt; params) {
+
+<span class="nc" id="L168">    params.remove(&quot;vnp_SecureHash&quot;);</span>
+<span class="nc" id="L169">    params.remove(&quot;vnp_SecureHashType&quot;);</span>
+
+<span class="nc" id="L171">    List&lt;String&gt; fieldNames = new ArrayList&lt;&gt;(params.keySet());</span>
+<span class="nc" id="L172">    Collections.sort(fieldNames);</span>
+
+<span class="nc" id="L174">    StringBuilder hashData = new StringBuilder();</span>
+
+<span class="nc bnc" id="L176" title="All 2 branches missed.">    for (String fieldName : fieldNames) {</span>
+
+<span class="nc" id="L178">        String fieldValue = params.get(fieldName);</span>
+
+<span class="nc bnc" id="L180" title="All 4 branches missed.">        if (fieldValue != null &amp;&amp; fieldValue.length() &gt; 0) {</span>
+
+<span class="nc" id="L182">            hashData.append(fieldName);</span>
+<span class="nc" id="L183">            hashData.append('=');</span>
+<span class="nc" id="L184">            hashData.append(fieldValue);</span>
+<span class="nc" id="L185">            hashData.append('&amp;');</span>
+        }
+<span class="nc" id="L187">    }</span>
+
+<span class="nc bnc" id="L189" title="All 2 branches missed.">    if (hashData.length() &gt; 0) {</span>
+<span class="nc" id="L190">        hashData.deleteCharAt(hashData.length() - 1);</span>
+    }
+
+<span class="nc" id="L193">    return hashData.toString();</span>
+}
+
+    public static String buildQueryString(Map&lt;String, String&gt; params) {
+<span class="nc" id="L197">        List&lt;String&gt; fieldNames = new ArrayList&lt;&gt;(params.keySet());</span>
+<span class="nc" id="L198">        Collections.sort(fieldNames);</span>
+
+<span class="nc" id="L200">        StringBuilder query = new StringBuilder();</span>
+        try {
+<span class="nc bnc" id="L202" title="All 2 branches missed.">            for (String fieldName : fieldNames) {</span>
+<span class="nc" id="L203">                String fieldValue = params.get(fieldName);</span>
+<span class="nc bnc" id="L204" title="All 4 branches missed.">                if (fieldValue != null &amp;&amp; !fieldValue.isEmpty()) {</span>
+<span class="nc" id="L205">                    query.append(URLEncoder.encode(fieldName, StandardCharsets.UTF_8.toString()));</span>
+<span class="nc" id="L206">                    query.append('=');</span>
+<span class="nc" id="L207">                    query.append(URLEncoder.encode(fieldValue, StandardCharsets.UTF_8.toString()));</span>
+<span class="nc" id="L208">                    query.append('&amp;');</span>
+                }
+<span class="nc" id="L210">            }</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">            if (query.length() &gt; 0) {</span>
+<span class="nc" id="L212">                query.deleteCharAt(query.length() - 1);</span>
+            }
+<span class="nc" id="L214">        } catch (Exception e) {</span>
+<span class="nc" id="L215">            e.printStackTrace();</span>
+<span class="nc" id="L216">        }</span>
+<span class="nc" id="L217">        return query.toString();</span>
+    }
+
+    public static String hmacSHA512(String key, String data) {
+        try {
+<span class="nc" id="L222">            Mac hmac512 = Mac.getInstance(&quot;HmacSHA512&quot;);</span>
+<span class="nc" id="L223">            SecretKeySpec secretKey = new SecretKeySpec(</span>
+<span class="nc" id="L224">                    key.getBytes(StandardCharsets.UTF_8), &quot;HmacSHA512&quot;);</span>
+<span class="nc" id="L225">            hmac512.init(secretKey);</span>
+<span class="nc" id="L226">            byte[] result = hmac512.doFinal(data.getBytes(StandardCharsets.UTF_8));</span>
+
+<span class="nc" id="L228">            StringBuilder sb = new StringBuilder();</span>
+<span class="nc bnc" id="L229" title="All 2 branches missed.">            for (byte b : result) {</span>
+<span class="nc" id="L230">                sb.append(String.format(&quot;%02x&quot;, b));</span>
+            }
+<span class="nc" id="L232">            return sb.toString();</span>
+<span class="nc" id="L233">        } catch (Exception e) {</span>
+<span class="nc" id="L234">            throw new RuntimeException(&quot;Error creating HMAC SHA-512&quot;, e);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

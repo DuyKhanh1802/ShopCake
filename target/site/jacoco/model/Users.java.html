@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Users.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">model</a> &gt; <span class="el_source">Users.java</span></div><h1>Users.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package model;
+
+import jakarta.persistence.Basic;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlTransient;
+import java.io.Serializable;
+import java.util.Collection;
+import org.hibernate.annotations.Nationalized;
+
+/**
+ *
+ * @author admin
+ */
+@Entity
+@Table(name = &quot;Users&quot;)
+@XmlRootElement
+@NamedQueries({
+    @NamedQuery(name = &quot;Users.findAll&quot;, query = &quot;SELECT u FROM Users u&quot;),
+    @NamedQuery(name = &quot;Users.findByUserId&quot;, query = &quot;SELECT u FROM Users u WHERE u.userId = :userId&quot;),
+    @NamedQuery(name = &quot;Users.findByFullName&quot;, query = &quot;SELECT u FROM Users u WHERE u.fullName = :fullName&quot;),
+    @NamedQuery(name = &quot;Users.findByEmail&quot;, query = &quot;SELECT u FROM Users u WHERE u.email = :email&quot;),
+    @NamedQuery(name = &quot;Users.findByPhone&quot;, query = &quot;SELECT u FROM Users u WHERE u.phone = :phone&quot;),
+    @NamedQuery(name = &quot;Users.findByPassword&quot;, query = &quot;SELECT u FROM Users u WHERE u.password = :password&quot;),
+    @NamedQuery(name = &quot;Users.findByStatus&quot;, query = &quot;SELECT u FROM Users u WHERE u.status = :status&quot;)})
+public class Users implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Basic(optional = false)
+    @Column(name = &quot;user_id&quot;)
+    private Integer userId;
+    
+    @Nationalized
+    @NotBlank(message = &quot;Họ tên không được để trống!&quot;)
+    @Pattern(regexp = &quot;^[a-zA-ZÀ-ỹ\\s]+$&quot;, message = &quot;Tên không được chứa ký tự đặc biệt&quot;)
+    @Size(min = 3, max = 100, message = &quot;Họ tên phải từ 3-100 ký tự!&quot;)
+    @Column(name = &quot;full_name&quot;, nullable = false)
+    private String fullName;
+    
+    @NotBlank(message = &quot;Email không được để trống!&quot;)
+    @Pattern(regexp = &quot;^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$&quot;, message = &quot;Email chưa hợp lệ&quot;)
+    @Email(message = &quot;Email không hợp lệ!&quot;)
+    @Size(max = 100, message = &quot;Email không quá 100 ký tự!&quot;)
+    @Column(name = &quot;email&quot;, nullable = false, unique = true)
+    private String email;
+    
+
+    @Pattern(regexp = &quot;^0\\d{9}$&quot;, message = &quot;Số điện thoại phải có 10 số và bắt đầu bằng 0!&quot;)
+    @Size(max = 15, message = &quot;Số điện thoại không quá 15 ký tự!&quot;)
+    @Column(name = &quot;phone&quot;)
+    private String phone;
+    
+
+    @NotBlank(message = &quot;Mật khẩu không được để trống!&quot;)
+    @Size(min = 6, max = 255, message = &quot;Mật khẩu phải từ 6-255 ký tự!&quot;)
+    @Column(name = &quot;password&quot;, nullable = false)
+    private String password;
+    
+    @Column(name = &quot;status&quot;)
+    private Boolean status;
+
+    
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = &quot;userId&quot;)
+    private Collection&lt;Orders&gt; ordersCollection;
+    
+    @JoinColumn(name = &quot;role_id&quot;, referencedColumnName = &quot;role_id&quot;)
+    @ManyToOne(optional = false)
+    private Roles roleId;
+
+<span class="fc" id="L93">    public Users() {</span>
+<span class="fc" id="L94">    }</span>
+
+<span class="nc" id="L96">    public Users(Integer userId) {</span>
+<span class="nc" id="L97">        this.userId = userId;</span>
+<span class="nc" id="L98">    }</span>
+
+<span class="nc" id="L100">    public Users(Integer userId, String fullName, String email, String password, boolean status) {</span>
+<span class="nc" id="L101">        this.userId = userId;</span>
+<span class="nc" id="L102">        this.fullName = fullName;</span>
+<span class="nc" id="L103">        this.email = email;</span>
+<span class="nc" id="L104">        this.password = password;</span>
+<span class="nc" id="L105">        this.status = status;</span>
+<span class="nc" id="L106">    }</span>
+
+    public Integer getUserId() {
+<span class="nc" id="L109">        return userId;</span>
+    }
+
+    public void setUserId(Integer userId) {
+<span class="nc" id="L113">        this.userId = userId;</span>
+<span class="nc" id="L114">    }</span>
+
+    public String getFullName() {
+<span class="nc" id="L117">        return fullName;</span>
+    }
+
+    public void setFullName(String fullName) {
+<span class="fc" id="L121">        this.fullName = fullName;</span>
+<span class="fc" id="L122">    }</span>
+
+    public String getEmail() {
+<span class="fc" id="L125">        return email;</span>
+    }
+
+    public void setEmail(String email) {
+<span class="fc" id="L129">        this.email = email;</span>
+<span class="fc" id="L130">    }</span>
+
+    public String getPhone() {
+<span class="nc" id="L133">        return phone;</span>
+    }
+
+    public void setPhone(String phone) {
+<span class="nc" id="L137">        this.phone = phone;</span>
+<span class="nc" id="L138">    }</span>
+
+    public String getPassword() {
+<span class="nc" id="L141">        return password;</span>
+    }
+
+    public void setPassword(String password) {
+<span class="fc" id="L145">        this.password = password;</span>
+<span class="fc" id="L146">    }</span>
+
+    public boolean getStatus() {
+<span class="fc" id="L149">        return status;</span>
+    }
+
+    public void setStatus(boolean status) {
+<span class="fc" id="L153">        this.status = status;</span>
+<span class="fc" id="L154">    }</span>
+
+    @XmlTransient
+    public Collection&lt;Orders&gt; getOrdersCollection() {
+<span class="nc" id="L158">        return ordersCollection;</span>
+    }
+
+    public void setOrdersCollection(Collection&lt;Orders&gt; ordersCollection) {
+<span class="nc" id="L162">        this.ordersCollection = ordersCollection;</span>
+<span class="nc" id="L163">    }</span>
+
+    public Roles getRoleId() {
+<span class="nc" id="L166">        return roleId;</span>
+    }
+
+    public void setRoleId(Roles roleId) {
+<span class="fc" id="L170">        this.roleId = roleId;</span>
+<span class="fc" id="L171">    }</span>
+
+    @Override
+    public int hashCode() {
+<span class="nc" id="L175">        int hash = 0;</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">        hash += (userId != null ? userId.hashCode() : 0);</span>
+<span class="nc" id="L177">        return hash;</span>
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        // TODO: Warning - this method won't work in the case the id fields are not set
+<span class="nc bnc" id="L183" title="All 2 branches missed.">        if (!(object instanceof Users)) {</span>
+<span class="nc" id="L184">            return false;</span>
+        }
+<span class="nc" id="L186">        Users other = (Users) object;</span>
+<span class="nc bnc" id="L187" title="All 8 branches missed.">        if ((this.userId == null &amp;&amp; other.userId != null) || (this.userId != null &amp;&amp; !this.userId.equals(other.userId))) {</span>
+<span class="nc" id="L188">            return false;</span>
+        }
+<span class="nc" id="L190">        return true;</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="nc" id="L195">        return &quot;model.Users[ userId=&quot; + userId + &quot; ]&quot;;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

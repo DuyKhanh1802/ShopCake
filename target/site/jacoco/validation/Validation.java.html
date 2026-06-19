@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Validation.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">shopcake-1.0-SNAPSHOT</a> &gt; <a href="index.source.html" class="el_package">validation</a> &gt; <span class="el_source">Validation.java</span></div><h1>Validation.java</h1><pre class="source lang-java linenums">package validation;
+
+import java.math.BigDecimal;
+import java.util.regex.Pattern;
+
+/**
+ * Utility class for validation in web application
+ * Contains all validation methods for forms, user input, etc.
+ */
+<span class="nc" id="L10">public class Validation {</span>
+    
+    // ==================== REGEX PATTERNS ====================
+    
+    private static final String EMAIL_REGEX = &quot;^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$&quot;;
+    private static final String PHONE_REGEX = &quot;^0\\d{9}$&quot;;
+    private static final String URL_REGEX = &quot;^https?://.*&quot;;
+    private static final String NAME_REGEX = &quot;^[a-zA-Z ]+&quot;;
+    
+    // ==================== EMAIL VALIDATION ====================
+    
+    /**
+     * Check if email format is valid
+     */
+    public static boolean isValidEmail(String email) {
+<span class="nc bnc" id="L25" title="All 4 branches missed.">        return email != null &amp;&amp; Pattern.matches(EMAIL_REGEX, email);</span>
+    }
+    
+    /**
+     * Validate email - returns error message or null if valid
+     */
+    public static String validateEmail(String email) {
+<span class="nc bnc" id="L32" title="All 4 branches missed.">        if (email == null || email.trim().isEmpty()) {</span>
+<span class="nc" id="L33">            return &quot;Email không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L35" title="All 2 branches missed.">        if (!isValidEmail(email)) {</span>
+<span class="nc" id="L36">            return &quot;Email không hợp lệ!&quot;;</span>
+        }
+<span class="nc" id="L38">        return null; // Valid</span>
+    }
+    
+    // ==================== PASSWORD VALIDATION ====================
+    
+    /**
+     * Validate password - returns error message or null if valid
+     */
+    public static String validatePassword(String password) {
+<span class="nc bnc" id="L47" title="All 4 branches missed.">        if (password == null || password.trim().isEmpty()) {</span>
+<span class="nc" id="L48">            return &quot;Mật khẩu không được để trống!&quot;;</span>
+        }
+        
+<span class="nc" id="L51">        return null;</span>
+    }
+    
+    /**
+     * Validate password match
+     */
+    public static String validatePasswordMatch(String password, String confirmPassword) {
+<span class="nc bnc" id="L58" title="All 4 branches missed.">        if (password == null || confirmPassword == null) {</span>
+<span class="nc" id="L59">            return &quot;Mật khẩu không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if (!password.equals(confirmPassword)) {</span>
+<span class="nc" id="L62">            return &quot;Mật khẩu xác nhận không khớp!&quot;;</span>
+        }
+<span class="nc" id="L64">        return null;</span>
+    }
+    
+    // ==================== PHONE VALIDATION ====================
+    
+    /**
+     * Check if phone format is valid (10 digits, starts with 0)
+     */
+    private static boolean isValidPhone(String phone) {
+<span class="nc bnc" id="L73" title="All 4 branches missed.">        return phone != null &amp;&amp; Pattern.matches(PHONE_REGEX, phone);</span>
+    }
+    
+    /**
+     * Validate phone - returns error message or null if valid
+     */
+    public static String validatePhone(String phone) {
+<span class="nc bnc" id="L80" title="All 4 branches missed.">        if (phone == null || phone.trim().isEmpty()) {</span>
+<span class="nc" id="L81">            return &quot;Số điện thoại không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        if (!isValidPhone(phone)) {</span>
+<span class="nc" id="L84">            return &quot;Số điện thoại phải có 10 số và bắt đầu bằng 0!&quot;;</span>
+        }
+<span class="nc" id="L86">        return null;</span>
+    }
+    
+    /**
+     * Validate phone (optional - can be empty)
+     */
+    public static String validatePhoneOptional(String phone) {
+<span class="nc bnc" id="L93" title="All 4 branches missed.">        if (phone == null || phone.trim().isEmpty()) {</span>
+<span class="nc" id="L94">            return null; // Optional - OK if empty</span>
+        }
+<span class="nc bnc" id="L96" title="All 2 branches missed.">        if (!isValidPhone(phone)) {</span>
+<span class="nc" id="L97">            return &quot;Số điện thoại phải có 10 số và bắt đầu bằng 0!&quot;;</span>
+        }
+<span class="nc" id="L99">        return null;</span>
+    }
+    
+    // ==================== NAME VALIDATION ====================
+    
+    /**
+     * Validate name with minimum length
+     */
+    public static String validateName(String name) {
+<span class="nc bnc" id="L108" title="All 4 branches missed.">        if (name == null || name.trim().isEmpty()) {</span>
+<span class="nc" id="L109">            return &quot;Tên không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        if (!isValidateName(name)) {</span>
+<span class="nc" id="L112">            return &quot;Tên không hợp lệ phải chứa chữ&quot;;</span>
+        }
+<span class="nc" id="L114">        return null;</span>
+    }
+    
+    /**
+     * Validate name (default min 3 characters)
+     */
+    private static boolean isValidateName(String name) {
+<span class="nc bnc" id="L121" title="All 4 branches missed.">        return name != null &amp;&amp; Pattern.matches(NAME_REGEX, name);</span>
+    }
+    
+    // ==================== PRICE VALIDATION ====================
+    
+    /**
+     * Validate price - must be greater than 0
+     */
+    public static String validatePrice(BigDecimal price) {
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        if (price == null) {</span>
+<span class="nc" id="L131">            return &quot;Giá không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        if (price.compareTo(BigDecimal.ZERO) &lt;= 0) {</span>
+<span class="nc" id="L134">            return &quot;Giá phải lớn hơn 0!&quot;;</span>
+        }
+<span class="nc" id="L136">        return null;</span>
+    }
+    
+    /**
+     * Validate price with max value
+     */
+    public static String validatePrice(BigDecimal price, BigDecimal maxPrice) {
+<span class="nc bnc" id="L143" title="All 2 branches missed.">        if (price == null) {</span>
+<span class="nc" id="L144">            return &quot;Giá không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L146" title="All 2 branches missed.">        if (price.compareTo(BigDecimal.ZERO) &lt;= 0) {</span>
+<span class="nc" id="L147">            return &quot;Giá phải lớn hơn 0!&quot;;</span>
+        }
+<span class="nc bnc" id="L149" title="All 2 branches missed.">        if (price.compareTo(maxPrice) &gt; 0) {</span>
+<span class="nc" id="L150">            return &quot;Giá không được vượt quá &quot; + maxPrice + &quot;!&quot;;</span>
+        }
+<span class="nc" id="L152">        return null;</span>
+    }
+    
+    // ==================== QUANTITY VALIDATION ====================
+    
+    /**
+     * Validate quantity - must be &gt;= 0
+     */
+    public static String validateQuantity(Integer quantity) {
+<span class="nc bnc" id="L161" title="All 2 branches missed.">        if (quantity == null) {</span>
+<span class="nc" id="L162">            return &quot;Số lượng không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L164" title="All 2 branches missed.">        if (quantity &lt; 0) {</span>
+<span class="nc" id="L165">            return &quot;Số lượng không được âm!&quot;;</span>
+        }
+<span class="nc" id="L167">        return null;</span>
+    }
+    
+    /**
+     * Validate quantity - must be &gt; 0
+     */
+    public static String validateQuantityGreaterThanZero(Integer quantity) {
+<span class="nc bnc" id="L174" title="All 2 branches missed.">        if (quantity == null) {</span>
+<span class="nc" id="L175">            return &quot;Số lượng không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L177" title="All 2 branches missed.">        if (quantity &lt;= 0) {</span>
+<span class="nc" id="L178">            return &quot;Số lượng phải lớn hơn 0!&quot;;</span>
+        }
+<span class="nc" id="L180">        return null;</span>
+    }
+    
+    /**
+     * Validate quantity with range
+     */
+    public static String validateQuantityInRange(Integer quantity, int min, int max) {
+<span class="nc bnc" id="L187" title="All 2 branches missed.">        if (quantity == null) {</span>
+<span class="nc" id="L188">            return &quot;Số lượng không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L190" title="All 4 branches missed.">        if (quantity &lt; min || quantity &gt; max) {</span>
+<span class="nc" id="L191">            return &quot;Số lượng phải từ &quot; + min + &quot; đến &quot; + max + &quot;!&quot;;</span>
+        }
+<span class="nc" id="L193">        return null;</span>
+    }
+    
+    // ==================== ADDRESS VALIDATION ====================
+    
+    /**
+     * Validate address - min 10 characters
+     */
+    public static String validateAddress(String address) {
+<span class="nc bnc" id="L202" title="All 4 branches missed.">        if (address == null || address.trim().isEmpty()) {</span>
+<span class="nc" id="L203">            return &quot;Địa chỉ không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L205" title="All 2 branches missed.">        if (address.trim().length() &lt; 10) {</span>
+<span class="nc" id="L206">            return &quot;Địa chỉ phải có ít nhất 10 ký tự!&quot;;</span>
+        }
+<span class="nc" id="L208">        return null;</span>
+    }
+    
+    // ==================== URL VALIDATION ====================
+    
+    /**
+     * Check if URL format is valid
+     */
+    public static boolean isValidUrl(String url) {
+<span class="nc bnc" id="L217" title="All 4 branches missed.">        return url != null &amp;&amp; Pattern.matches(URL_REGEX, url);</span>
+    }
+    
+    /**
+     * Validate URL - returns error message or null if valid
+     */
+    public static String validateUrl(String url) {
+<span class="nc bnc" id="L224" title="All 4 branches missed.">        if (url == null || url.trim().isEmpty()) {</span>
+<span class="nc" id="L225">            return &quot;URL không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L227" title="All 2 branches missed.">        if (!isValidUrl(url)) {</span>
+<span class="nc" id="L228">            return &quot;URL không hợp lệ! (Phải bắt đầu bằng http:// hoặc https://)&quot;;</span>
+        }
+<span class="nc" id="L230">        return null;</span>
+    }
+    
+    // ==================== GENERAL TEXT VALIDATION ====================
+    
+    /**
+     * Validate text is not empty
+     */
+    public static String validateNotEmpty(String text, String fieldName) {
+<span class="nc bnc" id="L239" title="All 4 branches missed.">        if (text == null || text.trim().isEmpty()) {</span>
+<span class="nc" id="L240">            return fieldName + &quot; không được để trống!&quot;;</span>
+        }
+<span class="nc" id="L242">        return null;</span>
+    }
+    
+    /**
+     * Validate text with min length
+     */
+    public static String validateMinLength(String text, String fieldName, int minLength) {
+<span class="nc bnc" id="L249" title="All 4 branches missed.">        if (text == null || text.trim().isEmpty()) {</span>
+<span class="nc" id="L250">            return fieldName + &quot; không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L252" title="All 2 branches missed.">        if (text.trim().length() &lt; minLength) {</span>
+<span class="nc" id="L253">            return fieldName + &quot; phải có ít nhất &quot; + minLength + &quot; ký tự!&quot;;</span>
+        }
+<span class="nc" id="L255">        return null;</span>
+    }
+    
+    /**
+     * Validate text with max length
+     */
+    public static String validateMaxLength(String text, String fieldName, int maxLength) {
+<span class="nc bnc" id="L262" title="All 4 branches missed.">        if (text != null &amp;&amp; text.trim().length() &gt; maxLength) {</span>
+<span class="nc" id="L263">            return fieldName + &quot; không được vượt quá &quot; + maxLength + &quot; ký tự!&quot;;</span>
+        }
+<span class="nc" id="L265">        return null;</span>
+    }
+    
+    // ==================== INTEGER VALIDATION ====================
+    
+    /**
+     * Validate integer in range
+     */
+    public static String validateIntegerInRange(Integer value, String fieldName, int min, int max) {
+<span class="nc bnc" id="L274" title="All 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L275">            return fieldName + &quot; không được để trống!&quot;;</span>
+        }
+<span class="nc bnc" id="L277" title="All 4 branches missed.">        if (value &lt; min || value &gt; max) {</span>
+<span class="nc" id="L278">            return fieldName + &quot; phải từ &quot; + min + &quot; đến &quot; + max + &quot;!&quot;;</span>
+        }
+<span class="nc" id="L280">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
